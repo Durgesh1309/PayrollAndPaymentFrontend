@@ -1,0 +1,179 @@
+<div class="vendor-kyc-container">
+  
+  <!-- Header -->
+  <div class="page-header">
+    <h2>Vendor KYC Review</h2>
+    <p class="subtitle">Review and approve vendor bank account details</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card pending">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.pending }}</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+    </div>
+
+    <div class="stat-card verified">
+      <div class="stat-icon">✓</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.verified }}</div>
+        <div class="stat-label">Verified</div>
+      </div>
+    </div>
+
+    <div class="stat-card rejected">
+      <div class="stat-icon">✗</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.rejected }}</div>
+        <div class="stat-label">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <label>Filter by Status:</label>
+    <select [(ngModel)]="selectedFilter" (ngModelChange)="onFilterChange()">
+      <option value="ALL">All Vendors</option>
+      <option value="PENDING">Pending</option>
+      <option value="VERIFIED">Verified</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading vendors...</p>
+  </div>
+
+  <!-- Vendor Table -->
+  <div *ngIf="!loading" class="vendor-table-container">
+    <table class="vendor-table">
+      <thead>
+        <tr>
+          <th>Vendor Name</th>
+          <th>Organization</th>
+          <th>Account Holder</th>
+          <th>Account Number</th>
+          <th>IFSC Code</th>
+          <th>Bank Name</th>
+          <th>KYC Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vendor of filteredVendors">
+          <td>
+            <div class="vendor-name">
+              <i class="fas fa-building"></i>
+              {{ vendor.name }}
+            </div>
+          </td>
+          <td>Org #{{ vendor.organizationId }}</td>
+          <td>{{ vendor.accountHolderName || '-' }}</td>
+          <td>
+            <span *ngIf="vendor.accountNumber" class="account-number">
+              ****{{ vendor.accountNumber.slice(-4) }}
+            </span>
+            <span *ngIf="!vendor.accountNumber">-</span>
+          </td>
+          <td>{{ vendor.ifscCode || '-' }}</td>
+          <td>{{ vendor.bankName || '-' }}</td>
+          <td>
+            <span class="badge" [ngClass]="getKycBadgeClass(vendor.kycStatus)">
+              {{ vendor.kycStatus }}
+            </span>
+          </td>
+          <td>
+            <button 
+              class="btn-review" 
+              (click)="openReviewModal(vendor)"
+              [disabled]="vendor.kycStatus === 'VERIFIED'"
+            >
+              <i class="fas fa-check-circle"></i>
+              {{ vendor.kycStatus === 'VERIFIED' ? 'Reviewed' : 'Review' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredVendors.length === 0" class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <p>No vendors found</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" *ngIf="showReviewModal && selectedVendor">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Review Vendor KYC</h3>
+      <button class="btn-close" (click)="closeReviewModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Vendor Details -->
+      <div class="vendor-details">
+        <h4>{{ selectedVendor.name }}</h4>
+        <div class="detail-row">
+          <span class="label">Account Holder:</span>
+          <span class="value">{{ selectedVendor.accountHolderName || 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Account Number:</span>
+          <span class="value">{{ selectedVendor.accountNumber || 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">IFSC Code:</span>
+          <span class="value">{{ selectedVendor.ifscCode || 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Bank Name:</span>
+          <span class="value">{{ selectedVendor.bankName || 'N/A' }}</span>
+        </div>
+      </div>
+
+      <!-- Review Action -->
+      <div class="review-action">
+        <label class="action-label">Review Decision:</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" [(ngModel)]="reviewAction" value="VERIFIED" name="reviewAction" />
+            <span class="radio-label verified">✓ Verify KYC</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" [(ngModel)]="reviewAction" value="REJECTED" name="reviewAction" />
+            <span class="radio-label rejected">✗ Reject KYC</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Rejection Reason -->
+      <div class="rejection-reason" *ngIf="reviewAction === 'REJECTED'">
+        <label>Rejection Reason: <span class="required">*</span></label>
+        <textarea 
+          [(ngModel)]="rejectionReason"
+          rows="4"
+          placeholder="Enter reason for rejection..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeReviewModal()">Cancel</button>
+      <button class="btn-primary" (click)="submitReview()">
+        Submit Review
+      </button>
+    </div>
+  </div>
+</div>

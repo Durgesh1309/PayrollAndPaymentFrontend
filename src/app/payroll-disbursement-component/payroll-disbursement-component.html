@@ -1,0 +1,138 @@
+<div class="payroll-container">
+  <header class="payroll-header">
+    <h2>💰 Salary Disbursement</h2>
+    <p class="subtitle">Create payroll batch for employee salary payments</p>
+  </header>
+
+  <!-- Organization Balance Card -->
+  <div class="balance-card">
+    <div class="balance-label">Organization Balance</div>
+    <div class="balance-amount">₹{{ organizationBalance | number:'1.2-2' }}</div>
+    <div class="balance-hint">Available funds for salary disbursement</div>
+  </div>
+
+  <!-- Salary Month Selection -->
+  <div class="month-selector">
+    <label for="salaryMonth">Salary Month:</label>
+    <input type="month" id="salaryMonth" [(ngModel)]="salaryMonth" />
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-message">
+    <div class="spinner"></div>
+    <p>Loading employees...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-banner">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="success-banner">
+    ✅ {{ successMessage }}
+  </div>
+
+  <!-- Employee Table -->
+  <div *ngIf="!loading && employees.length > 0" class="employee-table-container">
+    <div class="table-header">
+      <h3>Select Employees for Payroll ({{ employees.length }} total)</h3>
+      <button class="btn-select-all" (click)="toggleSelectAll()">
+        Select All Eligible
+      </button>
+    </div>
+
+    <table class="employee-table">
+      <thead>
+        <tr>
+          <th>Select</th>
+          <th>Employee</th>
+          <th>Designation</th>
+          <th>Bank Account</th>
+          <th>Salary Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let emp of employees" [class.disabled-row]="!emp.eligible">
+          <td>
+            <input 
+              type="checkbox" 
+              [(ngModel)]="emp.selected"
+              [disabled]="!emp.eligible"
+              class="employee-checkbox"
+            />
+          </td>
+          <td>
+            <div class="employee-info">
+              <div class="employee-name">{{ emp.fullName }}</div>
+              <div class="employee-email">{{ emp.email }}</div>
+            </div>
+          </td>
+          <td>{{ emp.designation }}</td>
+          <td>
+            <div *ngIf="emp.eligible" class="bank-info">
+              <div class="bank-account">{{ emp.bankAccountNumber }}</div>
+              <div class="bank-name">{{ emp.bankName }}</div>
+            </div>
+            <div *ngIf="!emp.eligible" class="not-available">N/A</div>
+          </td>
+          <td class="salary-amount">
+            <span *ngIf="emp.salaryAmount > 0">₹{{ emp.salaryAmount | number:'1.2-2' }}</span>
+            <span *ngIf="emp.salaryAmount === 0" class="not-available">Not Set</span>
+          </td>
+          <td>
+            <span *ngIf="emp.eligible" class="status-badge status-eligible">✓ Eligible</span>
+            <span *ngIf="!emp.eligible" class="status-badge status-ineligible" 
+                  [title]="emp.ineligibleReason">
+              ✗ {{ emp.ineligibleReason }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- No Employees Message -->
+  <div *ngIf="!loading && employees.length === 0" class="empty-state">
+    <p>No employees found. Please add employees first.</p>
+  </div>
+
+  <!-- Summary Section -->
+  <div *ngIf="selectedEmployees.length > 0" class="summary-section">
+    <div class="summary-card">
+      <div class="summary-row">
+        <span class="summary-label">Selected Employees:</span>
+        <span class="summary-value">{{ selectedEmployees.length }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Total Amount:</span>
+        <span class="summary-value amount">₹{{ totalAmount | number:'1.2-2' }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Organization Balance:</span>
+        <span class="summary-value">₹{{ organizationBalance | number:'1.2-2' }}</span>
+      </div>
+      <div class="summary-row" [class.insufficient]="!hasSufficientBalance">
+        <span class="summary-label">Remaining Balance:</span>
+        <span class="summary-value" [class.negative]="!hasSufficientBalance">
+          ₹{{ (organizationBalance - totalAmount) | number:'1.2-2' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Balance Warning -->
+    <div *ngIf="!hasSufficientBalance" class="warning-banner">
+      ⚠️ Insufficient balance! You need ₹{{ (totalAmount - organizationBalance) | number:'1.2-2' }} more to process this payroll.
+    </div>
+
+    <!-- Submit Button -->
+    <button 
+      class="btn-submit" 
+      [disabled]="!canSubmit || loading"
+      (click)="submitBatch()">
+      <span *ngIf="!loading">Submit Payroll Batch for Approval</span>
+      <span *ngIf="loading">Submitting...</span>
+    </button>
+  </div>
+</div>

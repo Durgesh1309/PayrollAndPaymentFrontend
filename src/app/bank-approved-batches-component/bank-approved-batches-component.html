@@ -1,0 +1,130 @@
+<div class="execute-batches-container">
+  <!-- Header Section -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <span class="header-icon">✅</span>
+        <div class="header-text">
+          <h1>Approved Payroll Batches</h1>
+          <p class="subtitle">Execute approved batches to credit salaries to employees</p>
+        </div>
+      </div>
+      <button class="btn-refresh" (click)="fetchApprovedBatches()" [disabled]="loading">
+        <span class="refresh-icon">🔄</span> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Alert Messages -->
+  <div class="alerts-section">
+    <div *ngIf="successMessage" class="alert alert-success">
+      <span class="alert-icon">✓</span>
+      <span class="alert-text">{{ successMessage }}</span>
+      <button class="alert-close" (click)="successMessage = null">×</button>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span class="alert-icon">⚠</span>
+      <span class="alert-text">{{ errorMessage }}</span>
+      <button class="alert-close" (click)="errorMessage = null">×</button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading approved batches...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && batches.length === 0" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h2>No Approved Batches</h2>
+    <p>All approved batches have been executed or there are no batches awaiting execution.</p>
+  </div>
+
+  <!-- Batch Cards Grid -->
+  <div *ngIf="!loading && batches.length > 0" class="batches-grid">
+    <div *ngFor="let batch of batches" class="batch-card" [class.expanded]="batch.expanded">
+      <!-- Card Header -->
+      <div class="card-header" (click)="toggleBatchDetails(batch)">
+        <div class="card-header-left">
+          <div class="org-info">
+            <h3 class="org-name">{{ batch.organizationName || 'Organization #' + batch.organizationId }}</h3>
+            <div class="batch-meta">
+              <span class="meta-item">
+                <span class="meta-icon">📅</span>
+                {{ formatMonth(batch.salaryMonth) }}
+              </span>
+              <span class="meta-item">
+                <span class="meta-icon">👥</span>
+                {{ batch.lines.length || 0 }} employees
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-header-right">
+          <div class="amount-section">
+            <span class="amount-label">Total Amount</span>
+            <span class="amount-value">₹{{ batch.totalAmount | number:'1.2-2' }}</span>
+          </div>
+          <span class="status-badge status-approved">{{ batch.status }}</span>
+          <button class="expand-button" type="button">
+            <span class="expand-icon">{{ batch.expanded ? '▲' : '▼' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expanded Details - ✅ REMOVED [@slideDown] -->
+      <div *ngIf="batch.expanded" class="card-body">
+        <div class="details-section">
+          <h4 class="section-title">Employee Salary Breakdown</h4>
+          
+          <div class="table-container">
+            <table class="employees-table">
+              <thead>
+                <tr>
+                  <th class="th-name">Employee Name</th>
+                  <th class="th-amount">Salary Amount</th>
+                  <th class="th-status">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let line of batch.lines; let i = index" class="table-row">
+                  <td class="td-name">
+                    <div class="employee-info">
+                      <span class="employee-avatar">{{ getInitial(line.employeeName) }}</span>
+                      <span class="employee-name">{{ line.employeeName }}</span>
+                    </div>
+                  </td>
+                  <td class="td-amount">
+                    <span class="amount-chip">₹{{ line.amount | number:'1.2-2' }}</span>
+                  </td>
+                  <td class="td-status">
+                    <span class="status-chip" 
+                          [ngClass]="{'status-queued': line.status === 'QUEUED', 'status-paid': line.status === 'PAID'}">
+                      {{ line.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Action Section -->
+          <div class="action-section">
+            <button class="btn-execute" 
+                    (click)="executeBatch(batch); $event.stopPropagation()" 
+                    [disabled]="executing"
+                    [class.executing]="executing"
+                    type="button">
+              <span class="btn-icon">⚡</span>
+              <span class="btn-text">{{ executing ? 'Executing Batch...' : 'Execute Batch & Credit Salaries' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

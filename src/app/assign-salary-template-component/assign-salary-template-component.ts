@@ -1,3 +1,4 @@
+// assign-salary-template-component.ts - FIXED VERSION
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,12 +13,15 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 })
 export class AssignSalaryTemplateComponent implements OnInit {
   @Input() employeeId!: number;
+  @Input() orgId!: number;  // ✅ ADD THIS LINE
+  
   @Output() assignmentComplete = new EventEmitter<void>();
+  @Output() close = new EventEmitter<void>();  // ✅ ADD THIS LINE
+  
   templates: any[] = [];
   selectedTemplateId?: number;
   loading = false;
   message = '';
-  orgId: number = Number(localStorage.getItem('organizationId'));
 
   constructor(private http: HttpClient) {}
 
@@ -55,11 +59,17 @@ export class AssignSalaryTemplateComponent implements OnInit {
         this.message = 'Template assigned!';
         this.loading = false;
         this.assignmentComplete.emit();
+        this.close.emit();  // ✅ ADD THIS LINE
       },
       error: err => {
         this.message = 'Assignment failed: ' + (err.error?.message || err.message);
         this.loading = false;
       }
     });
+  }
+  
+  // ✅ ADD THIS METHOD
+  closeModal(): void {
+    this.close.emit();
   }
 }

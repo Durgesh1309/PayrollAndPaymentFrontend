@@ -1,1 +1,257 @@
-<p>admin-organizations works!</p>
+<!-- admin-organizations.html - COMPLETE -->
+<div class="organizations-container">
+  <!-- Header with Filters -->
+  <div class="orgs-header">
+    <div class="header-left">
+      <h2>🏢 Organizations Management</h2>
+      <span class="org-count">{{ filteredOrganizations.length }} of {{ organizations.length }} organizations</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-export" (click)="exportCsv()">
+        📊 Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-panel">
+    <div class="filter-row">
+      <div class="filter-item filter-search">
+        <label>Search Organizations</label>
+        <input 
+          type="text" 
+          [(ngModel)]="filters.search" 
+          (input)="applyFilters()"
+          placeholder="Search by name or email..."
+          class="filter-input"
+        />
+      </div>
+
+      <div class="filter-item">
+        <label>Status Filter</label>
+        <select [(ngModel)]="filters.status" (change)="loadOrganizations()" class="filter-select">
+          <option *ngFor="let status of statusOptions" [value]="status === 'ALL' ? '' : status">
+            {{ status }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <button class="btn-clear-filters" (click)="clearFilters()">
+          ✕ Clear Filters
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading organizations...</p>
+  </div>
+
+  <!-- Organizations Table -->
+  <div *ngIf="!isLoading && filteredOrganizations.length > 0" class="table-wrapper">
+    <table class="orgs-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Organization Name</th>
+          <th>Admin Email</th>
+          <th>Contact</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let org of filteredOrganizations">
+          <td>{{ org.id }}</td>
+          <td class="org-name">{{ org.name }}</td>
+          <td class="org-email">{{ org.adminUser?.email || '-' }}</td>
+          <td>{{ org.contactNumber || '-' }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(org.status)">
+              {{ org.status }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-view" (click)="openOrganizationDetail(org)">
+                View Details
+              </button>
+              <button 
+                *ngIf="org.status === 'PENDING'" 
+                class="btn-approve" 
+                (click)="openApprovalModal(org, true)">
+                ✓ Approve
+              </button>
+              <button 
+                *ngIf="org.status === 'PENDING'" 
+                class="btn-reject" 
+                (click)="openApprovalModal(org, false)">
+                ✗ Reject
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredOrganizations.length === 0" class="empty-state">
+    <div class="empty-icon">🏢</div>
+    <h3>No Organizations Found</h3>
+    <p>Try adjusting your filters to see more results.</p>
+  </div>
+</div>
+
+<!-- Organization Detail Modal -->
+<div class="modal-overlay" *ngIf="showDetailModal" (click)="closeDetailModal()">
+  <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Organization Details</h2>
+      <button class="close-btn" (click)="closeDetailModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedOrg">
+      <!-- Organization Info -->
+      <div class="detail-section">
+        <h3>Basic Information</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Organization Name:</span>
+            <span class="detail-value">{{ selectedOrg.name }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Status:</span>
+            <span class="status-badge" [ngClass]="getStatusClass(selectedOrg.status)">
+              {{ selectedOrg.status }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Admin Email:</span>
+            <span class="detail-value">{{ selectedOrg.adminUser?.email || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Contact Number:</span>
+            <span class="detail-value">{{ selectedOrg.contactNumber || '-' }}</span>
+          </div>
+          <div class="detail-item full-width">
+            <span class="detail-label">Address:</span>
+            <span class="detail-value">{{ selectedOrg.address || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="detail-section">
+        <h3>Organization Statistics</h3>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-icon">👥</div>
+            <div class="stat-number">{{ orgStats.totalEmployees || 0 }}</div>
+            <div class="stat-label">Total Employees</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-icon">📄</div>
+            <div class="stat-number">{{ orgStats.documentsSubmitted || 0 }}</div>
+            <div class="stat-label">Documents Submitted</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-icon">🏦</div>
+            <div class="stat-number">{{ orgStats.bankAccountsLinked || 0 }}</div>
+            <div class="stat-label">Bank Accounts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="detail-section">
+        <h3>Submitted Documents</h3>
+        <div *ngIf="orgDocuments.length > 0" class="documents-list">
+          <div *ngFor="let doc of orgDocuments" class="document-item">
+            <div class="doc-info">
+              <span class="doc-name">📎 {{ doc.documentName }}</span>
+              <span class="doc-type">{{ doc.fileType }}</span>
+            </div>
+            <div class="doc-status">
+              <span class="status-badge" [ngClass]="{
+                'status-approved': doc.verificationStatus === 'APPROVED',
+                'status-pending': doc.verificationStatus === 'PENDING',
+                'status-rejected': doc.verificationStatus === 'REJECTED'
+              }">
+                {{ doc.verificationStatus }}
+              </span>
+            </div>
+            <div class="doc-actions">
+              <a [href]="doc.fileUrl" target="_blank" class="btn-view-doc">View</a>
+            </div>
+          </div>
+        </div>
+        <p *ngIf="orgDocuments.length === 0" class="no-documents">No documents submitted yet.</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="modal-actions" *ngIf="selectedOrg.status === 'PENDING'">
+        <button class="btn-approve" (click)="openApprovalModal(selectedOrg, true)">
+          ✓ Approve Organization
+        </button>
+        <button class="btn-reject" (click)="openApprovalModal(selectedOrg, false)">
+          ✗ Reject Organization
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-close" (click)="closeDetailModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Approval/Rejection Modal -->
+<div class="modal-overlay" *ngIf="showApprovalModal" (click)="showApprovalModal = false">
+  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ approvalForm.approve ? 'Approve' : 'Reject' }} Organization</h2>
+      <button class="close-btn" (click)="showApprovalModal = false">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="approval-message">
+        <p *ngIf="approvalForm.approve">
+          Are you sure you want to <strong>approve</strong> this organization?
+        </p>
+        <p *ngIf="!approvalForm.approve">
+          Please provide a reason for <strong>rejecting</strong> this organization:
+        </p>
+      </div>
+
+      <div class="form-group" *ngIf="!approvalForm.approve">
+        <label>Rejection Reason *</label>
+        <textarea 
+          [(ngModel)]="approvalForm.rejectionReason"
+          rows="4"
+          placeholder="Enter detailed reason for rejection..."
+          class="form-textarea"
+          [disabled]="isSubmitting">
+        </textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button 
+        class="btn-primary" 
+        [class.btn-approve]="approvalForm.approve"
+        [class.btn-reject]="!approvalForm.approve"
+        (click)="submitApproval()"
+        [disabled]="isSubmitting || (!approvalForm.approve && !approvalForm.rejectionReason.trim())">
+        <span *ngIf="!isSubmitting">{{ approvalForm.approve ? '✓ Confirm Approval' : '✗ Confirm Rejection' }}</span>
+        <span *ngIf="isSubmitting">Processing...</span>
+      </button>
+      <button class="btn-cancel" (click)="showApprovalModal = false" [disabled]="isSubmitting">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>

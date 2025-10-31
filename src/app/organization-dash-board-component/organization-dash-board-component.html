@@ -1,136 +1,245 @@
 <div class="dashboard-wrapper">
-  <!-- Sidebar Left -->
+  <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-header">
-      <img src="assets/auropay-logo.png" class="logo-img"> Payroll
+      <img src="assets/auropay.png" class="logo-img" alt="Logo" />
+      <span>AuroPayroll</span>
     </div>
     <nav>
-      <a class="nav-link" [class.selected]="currentSection === 'dashboard'" (click)="showSection('dashboard')">Dashboard</a>
-      <a class="nav-link">My Pay</a>
-      <a class="nav-link">Attendance</a>
-      <a class="nav-link">Reimbursements</a>
-      <a class="nav-link">Tax Deductions</a>
-      <a class="nav-link">Reports</a>
-      <a class="nav-link">Approvals</a>
-      <!-- Conditionally show Add Employee -->
-      <ng-container *ngIf="organizationStatus === 'APPROVED'; else notApproved">
-        <a class="nav-link" [class.selected]="currentSection === 'add-employee'"
-           (click)="showSection('add-employee')" style="cursor: pointer;">
-          Add Employee
-        </a>
-      </ng-container>
-      <ng-template #notApproved>
-        <a class="nav-link disabled" style="color:#8395b0;pointer-events:none;cursor:not-allowed;" title="Organization approval required">
-          Add Employee
-        </a>
-      </ng-template>
-      <ng-container *ngIf="organizationStatus === 'APPROVED'">
-
-  <a class="nav-link" [class.selected]="currentSection === 'employee-list'"
-     (click)="showSection('employee-list')" style="cursor: pointer;">
-    Employee List
-  </a>
-  <a class="nav-link" [class.selected]="currentSection === 'document-review'"
-   (click)="showSection('document-review')" style="cursor:pointer;">
-  Pending Document Reviews
-</a>
-
-<a class="nav-link" [class.selected]="currentSection === 'bank-kyc-review'"
-   (click)="showSection('bank-kyc-review')" style="cursor:pointer;">
-  Pending Bank KYC Reviews
-</a>
-
-
-
-</ng-container>
-
+      <a class="nav-link" [class.selected]="currentSection === 'dashboard'" (click)="showSection('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <a class="nav-link" [class.selected]="currentSection === 'payroll-disbursement'" (click)="showSection('payroll-disbursement')">
+        <span class="icon">💰</span> Payroll Disbursement
+      </a>
       
-      <!-- Add Salary Template navigation -->
       <ng-container *ngIf="organizationStatus === 'APPROVED'">
-        <a class="nav-link" [class.selected]="currentSection === 'salary-templates'"
-           (click)="showSection('salary-templates')" style="cursor: pointer;">
-          Salary Templates
+        <a class="nav-link" [class.selected]="currentSection === 'employee-list'" (click)="showSection('employee-list')">
+          <span class="icon">👥</span> Employees
         </a>
+        <a class="nav-link" [class.selected]="currentSection === 'add-employee'" (click)="showSection('add-employee')">
+          <span class="icon">➕</span> Add Employee
+        </a>
+        <a class="nav-link" [class.selected]="currentSection === 'employee-bulk-upload'" (click)="showSection('employee-bulk-upload')">
+  <span class="icon">📁</span>Add Employees
+</a>
+        <a class="nav-link" [class.selected]="currentSection === 'salary-templates'" (click)="showSection('salary-templates')">
+          <span class="icon">💰</span> Salary Templates
+        </a>
+        
+        <!-- ✅ NEW - EMPLOYEE CONCERNS MENU -->
+        <a class="nav-link" [class.selected]="currentSection === 'employee-concerns'" (click)="showSection('employee-concerns')">
+          <span class="icon">💬</span> Employee Concerns
+          <span class="badge-count" *ngIf="pendingConcernsCount > 0">{{ pendingConcernsCount }}</span>
+        </a>
+         <a class="nav-link" [class.selected]="currentSection === 'vendors'" (click)="showSection('vendors')">
+      <span class="icon">🏢</span> Vendors
+    </a>
+    <a class="nav-link" [class.selected]="currentSection === 'vendor-payments'" (click)="showSection('vendor-payments')">
+  <span class="icon">💸</span> Vendor Payments
+</a>
+
+        <a class="nav-link" [class.selected]="currentSection === 'document-review'" (click)="showSection('document-review')">
+          <span class="icon">📄</span> Document Reviews
+          <span class="badge-count" *ngIf="pendingDocCount > 0">{{ pendingDocCount }}</span>
+        </a>
+        <a class="nav-link" [class.selected]="currentSection === 'bank-kyc-review'" (click)="showSection('bank-kyc-review')">
+          <span class="icon">🏦</span> Bank KYC Reviews
+          <span class="badge-count" *ngIf="pendingBankKycCount > 0">{{ pendingBankKycCount }}</span>
+        </a>
+        <a class="nav-link" [class.selected]="currentSection === 'org-bank-account'" (click)="showSection('org-bank-account')">
+          <span class="icon">🏛️</span> Bank Account
+        </a>
+         <li>
+      
+    </li>
+
+    
       </ng-container>
     </nav>
-    <div class="sidebar-footer">Company Details</div>
+    <div class="sidebar-footer">
+      <div class="org-name">{{ orgName }}</div>
+    </div>
   </aside>
+
 
   <!-- Main Content -->
   <main class="main-content">
-    <!-- Dashboard & Setup Progress -->
-    <section class="setup-panel" *ngIf="currentSection === 'dashboard'">
+    
+    <!-- Dashboard Overview -->
+    <section class="dashboard-section" *ngIf="currentSection === 'dashboard'">
       <header class="main-header">
-        <span class="welcome-header">Welcome <b>{{ username }}</b></span>
-        <span class="org-header">We ❤️ <b>{{ orgName }}</b></span>
+        <div class="header-info">
+          <h1 class="welcome">Welcome, <span class="highlight">{{ username }}</span></h1>
+          <p class="org-subtitle">{{ orgName }} - Organization Dashboard</p>
+        </div>
+        <div class="header-avatar">
+          <div class="avatar-circle">{{ username[0] || 'O' }}</div>
+        </div>
+
       </header>
-      <h2>Let's set up your organisation!</h2>
-      <div class="progress-bar-area">
-        <div class="progress-text">{{ stepsCompleted }} of {{ totalSteps }} completed</div>
-        <div class="progress-bar">
-          <div class="progress-value" [style.width.%]="(stepsCompleted / totalSteps) * 100"></div>
+
+
+      <!-- Organization Status Card -->
+      <div class="status-banner" [class.status-pending]="organizationStatus === 'PENDING'"
+                                   [class.status-approved]="organizationStatus === 'APPROVED'"
+                                   [class.status-rejected]="organizationStatus === 'REJECTED'">
+        <div class="status-icon">
+          <span *ngIf="organizationStatus === 'PENDING'">⏳</span>
+          <span *ngIf="organizationStatus === 'APPROVED'">✓</span>
+          <span *ngIf="organizationStatus === 'REJECTED'">✗</span>
+        </div>
+        <div class="status-content">
+          <h3 *ngIf="organizationStatus === 'PENDING'">Organization Verification Pending</h3>
+          <h3 *ngIf="organizationStatus === 'APPROVED'">Organization Verified & Active</h3>
+          <h3 *ngIf="organizationStatus === 'REJECTED'">Organization Verification Rejected</h3>
+          
+          <p *ngIf="organizationStatus === 'PENDING'">Your organization registration is under review by bank admin. You'll be notified once approved.</p>
+          <p *ngIf="organizationStatus === 'APPROVED'">Your organization is fully verified. You can now manage employees and payroll.</p>
+          <p *ngIf="organizationStatus === 'REJECTED'">Please contact support or re-submit your registration documents.</p>
         </div>
       </div>
-      <div class="setup-steps">
-        <div class="step-group">
-          <h3>Basic details</h3>
-          <div class="step-item">
-            <span>1</span>
-            <span>Upload Registration Document (PDF, max 5MB)</span>
-            <span *ngIf="docStepStatus === 'NOT_UPLOADED'">
-              <input type="file" (change)="onFileSelected($event)" accept="application/pdf">
-              <button [disabled]="!selectedFile" (click)="uploadDoc()">Upload Document</button>
-            </span>
-            <span *ngIf="docStepStatus === 'PENDING'">Status: Pending admin verification</span>
-            <span *ngIf="docStepStatus === 'APPROVED'">
-              Approved <a [href]="docStatus?.url" target="_blank">View Document</a>
-            </span>
-            <span *ngIf="docStepStatus === 'REJECTED'">
-              Rejected: {{ docStatus?.rejectionReason ?? 'No reason' }}<br>
-              <input type="file" (change)="onFileSelected($event)" accept="application/pdf">
-              <button [disabled]="!selectedFile" (click)="uploadDoc()">Upload Document</button>
-            </span>
+
+
+      <!-- Document Status Card -->
+      <div class="document-card" *ngIf="organizationStatus !== 'APPROVED'">
+        <h3>Registration Document Status</h3>
+        
+        <!-- Not Uploaded -->
+        <div *ngIf="docStepStatus === 'NOT_UPLOADED'" class="doc-status-area">
+          <p class="status-label">📄 No document uploaded yet</p>
+          <div class="upload-area">
+            <input type="file" (change)="onFileSelected($event)" accept="application/pdf" #fileInput />
+            <button class="btn-upload" [disabled]="!selectedFile" (click)="uploadDoc()">
+              <span class="icon">📤</span> Upload Registration Document
+            </button>
+            <p class="hint">PDF only, max 5MB</p>
           </div>
         </div>
-        <div class="step-group">
-          <h3>Payroll Setup</h3>
-          <div class="step-item">
-            <span>2</span>
-            <span>Set payroll date</span>
-            <button (click)="startPayrollSetup()" [disabled]="!payrollSetupUnlocked">Start</button>
-          </div>
-          <div class="step-item">
-            <span>3</span>
-            <span>Set employee salary structure</span>
-            <button (click)="setupSalaryStructure()" [disabled]="!salaryStructureUnlocked">Setup</button>
+
+
+        <!-- Pending -->
+        <div *ngIf="docStepStatus === 'PENDING'" class="doc-status-area status-pending">
+          <div class="status-badge pending">⏳ PENDING REVIEW</div>
+          <p>Your document is under review by bank admin.</p>
+         <a *ngIf="docStatus?.url" [href]="docStatus?.url || '#'" target="_blank" class="view-link">View Document</a>
+        </div>
+
+
+        <!-- Approved -->
+        <div *ngIf="docStepStatus === 'APPROVED'" class="doc-status-area status-approved">
+          <div class="status-badge approved">✓ APPROVED</div>
+          <p>Your registration document has been approved!</p>
+         <a *ngIf="docStatus?.url" [href]="docStatus?.url || '#'" target="_blank" class="view-link">View Document</a>
+        </div>
+
+
+        <!-- Rejected -->
+        <div *ngIf="docStepStatus === 'REJECTED'" class="doc-status-area status-rejected">
+          <div class="status-badge rejected">✗ REJECTED</div>
+          <p class="rejection-reason"><strong>Reason:</strong> {{ docStatus?.rejectionReason || 'No reason provided' }}</p>
+          <div class="upload-area">
+            <input type="file" (change)="onFileSelected($event)" accept="application/pdf" />
+            <button class="btn-upload" [disabled]="!selectedFile" (click)="uploadDoc()">
+              <span class="icon">📤</span> Re-upload Document
+            </button>
           </div>
         </div>
       </div>
-      <div class="help-link"><a href="#">Need help with setup?</a></div>
+
+
+      <!-- Quick Stats (Only for Approved Organizations) -->
+      <div class="stats-grid" *ngIf="organizationStatus === 'APPROVED'">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value">{{ totalEmployees || 0 }}</div>
+          <div class="stat-label">Total Employees</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📄</div>
+          <div class="stat-value">{{ pendingDocCount || 0 }}</div>
+          <div class="stat-label">Pending Documents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏦</div>
+          <div class="stat-value">{{ pendingBankKycCount || 0 }}</div>
+          <div class="stat-label">Pending Bank KYC</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value">{{ pendingConcernsCount || 0 }}</div>
+          <div class="stat-label">Open Concerns</div>
+        </div>
+      </div>
+
+
     </section>
 
-    <!-- Add Employee Form -->
+
+    <!-- Employee List -->
+    <section *ngIf="currentSection === 'employee-list'">
+      <app-employee-list-component></app-employee-list-component>
+    </section>
+
+
+    <!-- Add Employee -->
     <section *ngIf="currentSection === 'add-employee'">
-      <h3>Add New Employee</h3>
-      <app-add-employee-component [orgId]="organizationId"></app-add-employee-component>
-      <button (click)="showSection('dashboard')" class="btn btn-secondary mt-3">Close</button>
+      <app-add-employee-component 
+        [orgId]="organizationId"
+        (employeeAdded)="refreshData()">
+      </app-add-employee-component>
     </section>
-<section *ngIf="currentSection === 'employee-list'">
-  <app-employee-list-component></app-employee-list-component>
-</section>
 
-    <!-- Salary Template Creation -->
+
+    <!-- Salary Templates -->
     <section *ngIf="currentSection === 'salary-templates'">
       <app-salary-template-component></app-salary-template-component>
     </section>
 
+
+    <!-- ✅ NEW - EMPLOYEE CONCERNS SECTION -->
+    <section *ngIf="currentSection === 'employee-concerns'">
+      <app-org-concerns-list [orgId]="organizationId"></app-org-concerns-list>
+    </section>
+
+
+    <!-- Document Reviews -->
     <section *ngIf="currentSection === 'document-review'">
-  <app-document-review-list [orgId]="organizationId" (reviewCompleted)="refreshData()"></app-document-review-list>
+      <app-document-review-list [orgId]="organizationId" (reviewCompleted)="refreshData()"></app-document-review-list>
+    </section>
+
+
+    <!-- Bank KYC Reviews -->
+    <section *ngIf="currentSection === 'bank-kyc-review'">
+      <app-bank-kyc-review-list [orgId]="organizationId" (reviewCompleted)="refreshData()"></app-bank-kyc-review-list>
+    </section>
+
+
+    <!-- Organization Bank Account -->
+    <section *ngIf="currentSection === 'org-bank-account'">
+      <app-org-bank-account [orgId]="organizationId"></app-org-bank-account>
+    </section>
+
+    <!-- Payroll Disbursement -->
+    <section *ngIf="currentSection === 'payroll-disbursement'">
+      <app-payroll-disbursement 
+        [orgId]="organizationId"
+        (batchCreated)="refreshData()">
+      </app-payroll-disbursement>
+    </section>
+   <!-- In organization-dash-board-component.html -->
+<section *ngIf="currentSection === 'employee-bulk-upload'">
+  <app-employee-bulk-upload [organizationId]="organizationId"></app-employee-bulk-upload>
 </section>
 
-<section *ngIf="currentSection === 'bank-kyc-review'">
-  <app-bank-kyc-review-list [orgId]="organizationId" (reviewCompleted)="refreshData()"></app-bank-kyc-review-list>
+<!-- ✅ NEW - VENDOR MANAGEMENT SECTION -->
+<section *ngIf="currentSection === 'vendors'">
+  <app-vendor-list></app-vendor-list>
 </section>
+<section *ngIf="currentSection === 'vendor-payments'">
+  <app-vendor-payment-batch [orgId]="organizationId"></app-vendor-payment-batch>
+</section>
+
 
   </main>
 </div>

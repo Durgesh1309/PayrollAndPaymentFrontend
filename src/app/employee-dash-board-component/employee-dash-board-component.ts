@@ -1,60 +1,69 @@
 import { Component, OnInit } from '@angular/core';
 import { EmployeeService } from '../Services/employee-service';
-import { CommonModule, DatePipe, DecimalPipe, SlicePipe, TitleCasePipe } from '@angular/common';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { KycDocumentUploadComponent } from '../kyc-document-upload-component/kyc-document-upload-component';
 import { ChangePasswordComponent } from '../change-password-component/change-password-component';
-
+import { EmployeePayslipsComponent } from '../employee-payslips-component/employee-payslips-component';
+import { EmployeeRaiseConcernComponent } from '../employee-raise-concern-component/employee-raise-concern-component';
+import { EmployeeConcernsListComponent } from '../employee-concerns-list-component/employee-concerns-list-component';
+import { EmployeeProfileComponent } from '../employee-profile-component/employee-profile-component';
 
 @Component({
   selector: 'app-employee-dash-board-component',
   templateUrl: './employee-dash-board-component.html',
   styleUrls: ['./employee-dash-board-component.css'],
   standalone: true,
-  imports: [CommonModule, DatePipe, SlicePipe, TitleCasePipe, DecimalPipe,
-     KycDocumentUploadComponent,ChangePasswordComponent],
+  imports: [CommonModule, DatePipe, DecimalPipe, KycDocumentUploadComponent, 
+    ChangePasswordComponent,EmployeePayslipsComponent,
+    EmployeeRaiseConcernComponent,EmployeeConcernsListComponent,EmployeeProfileComponent],
 })
 export class EmployeeDashBoardComponent implements OnInit {
-
   employee: any = {};
   showKycUpload = false;
-  showBankAccountUpdate = false;
+  currentSection: string = 'dashboard';
+  showRaiseConcernModal: boolean = false;
+
 
   constructor(private employeeService: EmployeeService) {}
 
   ngOnInit() {
-    this.refreshEmployeeData();
+    this.loadEmployeeData();
   }
 
-  refreshEmployeeData() {
+  loadEmployeeData() {
     this.employeeService.getEmployeeProfile().subscribe({
-      next: data => this.employee = data,
-      error: err => console.error('Failed to fetch employee profile', err)
+      next: (data) => {
+        this.employee = data;
+        console.log('Employee data loaded:', this.employee);
+      },
+      error: (err) => {
+        console.error('Failed to fetch employee profile:', err);
+      }
     });
   }
 
+  refreshEmployeeData() {
+    this.loadEmployeeData();
+  }
+
+  showSection(section: string) {
+    this.currentSection = section;
+  }
+
   openKycUpdate() {
-    alert('openKycUpdate called!'); // debug alert
-    console.log('openKycUpdate', this.employee);
     if (this.employee?.id && this.employee?.organizationId) {
       this.showKycUpload = true;
-      console.log('showKycUpload set TRUE');
     } else {
-      console.error('Employee or organization ID missing', this.employee);
+      console.error('Employee or organization ID missing:', this.employee);
+      alert('Cannot open KYC upload: Missing employee or organization information');
     }
-  }
-
-  public testClick(): void {
-    alert('testClick on button WORKS!');
-    console.log('testClick called!');
-  }
-
-  openBankAccountUpdate() {
-    this.showBankAccountUpdate = true;
   }
 
   onModalClose() {
     this.showKycUpload = false;
-    this.showBankAccountUpdate = false;
     this.refreshEmployeeData();
+  }
+  onConcernCreated(): void {
+    this.showRaiseConcernModal = false;
   }
 }

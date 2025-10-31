@@ -1,0 +1,161 @@
+<div class="payment-batch-container">
+  
+  <!-- Header -->
+  <div class="page-header">
+    <h2>Create Vendor Payment Batch</h2>
+    <p class="subtitle">Select vendors and enter payment amounts</p>
+  </div>
+
+  <!-- Summary Card -->
+  <div class="summary-card">
+    <div class="summary-item">
+      <span class="summary-label">Selected Vendors:</span>
+      <span class="summary-value">{{ getSelectedCount() }}</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">Total Amount:</span>
+      <span class="summary-value total">₹{{ getTotalAmount() | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <!-- Batch Details -->
+  <div class="batch-details-card">
+    <h3>Batch Details</h3>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label for="batchDescription">Batch Description (Optional)</label>
+        <input
+          type="text"
+          id="batchDescription"
+          [(ngModel)]="batchDescription"
+          placeholder="e.g., Monthly vendor payments - December 2024"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="scheduledDate">Scheduled Date <span class="required">*</span></label>
+        <input
+          type="date"
+          id="scheduledDate"
+          [(ngModel)]="scheduledDate"
+          required
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Actions -->
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search vendors..."
+      />
+    </div>
+
+    <div class="bulk-actions">
+      <button class="btn-action" (click)="selectAll()">
+        <i class="fas fa-check-square"></i> Select All
+      </button>
+      <button class="btn-action" (click)="deselectAll()">
+        <i class="fas fa-times-circle"></i> Deselect All
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading vendors...</p>
+  </div>
+
+  <!-- Vendor List -->
+  <div *ngIf="!loading" class="vendor-payment-list">
+    <div *ngFor="let vendor of filteredVendors" class="vendor-payment-card"
+         [class.selected]="isVendorSelected(vendor.id)">
+      
+      <!-- Vendor Header -->
+      <div class="vendor-header" (click)="toggleVendorSelection(vendor.id)">
+        <div class="vendor-checkbox">
+          <input 
+            type="checkbox" 
+            [checked]="isVendorSelected(vendor.id)"
+            (click)="$event.stopPropagation()"
+          />
+        </div>
+        
+        <div class="vendor-info">
+          <div class="vendor-name">
+            <i class="fas fa-building"></i>
+            {{ vendor.name }}
+          </div>
+          <div class="vendor-details">
+            <span *ngIf="vendor.contactEmail">{{ vendor.contactEmail }}</span>
+            <span *ngIf="vendor.bankName" class="bank-info">
+              {{ vendor.bankName }} - ****{{ vendor.accountNumber?.slice(-4) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="vendor-status">
+          <span class="badge badge-success">KYC Verified</span>
+        </div>
+      </div>
+
+      <!-- Payment Input (shown when selected) -->
+      <div *ngIf="isVendorSelected(vendor.id)" class="payment-input-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Payment Amount (₹) <span class="required">*</span></label>
+            <input
+              type="number"
+              [value]="getPaymentAmount(vendor.id)"
+              (input)="updatePaymentAmount(vendor.id, $any($event.target).value)"
+              placeholder="0.00"
+              min="0"
+              step="0.01"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Payment Description (Optional)</label>
+            <input
+              type="text"
+              [value]="getPaymentDescription(vendor.id)"
+              (input)="updatePaymentDescription(vendor.id, $any($event.target).value)"
+              placeholder="e.g., Invoice #12345, December services"
+            />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredVendors.length === 0" class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <p>No verified vendors found</p>
+      <small>Vendors must have KYC verified and be active to receive payments</small>
+    </div>
+  </div>
+
+  <!-- Submit Actions -->
+  <div class="submit-actions" *ngIf="!loading">
+    <button class="btn-secondary" (click)="resetForm()">
+      Reset Form
+    </button>
+    <button 
+      class="btn-primary" 
+      (click)="createPaymentBatch()"
+      [disabled]="getSelectedCount() === 0 || getTotalAmount() === 0"
+    >
+      <i class="fas fa-paper-plane"></i>
+      Create Payment Batch ({{ getSelectedCount() }} vendors, ₹{{ getTotalAmount() | number:'1.2-2' }})
+    </button>
+  </div>
+
+</div>

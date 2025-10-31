@@ -1,0 +1,110 @@
+<div class="batch-review-container">
+  <header class="review-header">
+    <h2>🏦 Pending Payroll Batches</h2>
+    <p class="subtitle">Review and approve salary disbursement requests from organizations</p>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-message">
+    <div class="spinner"></div>
+    <p>Loading pending batches...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-banner">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="success-banner">
+    ✅ {{ successMessage }}
+  </div>
+
+  <!-- No Batches -->
+  <div *ngIf="!loading && batches.length === 0" class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No Pending Batches</h3>
+    <p>All payroll batches have been reviewed</p>
+  </div>
+
+  <!-- Batch Cards -->
+  <div *ngIf="!loading && batches.length > 0" class="batch-list">
+    <div *ngFor="let batch of batches" class="batch-card">
+      <!-- Batch Header -->
+      <div class="batch-header" (click)="toggleBatchDetails(batch)">
+        <div class="batch-info">
+          <h3 class="org-name">{{ batch.organizationName || 'Organization #' + batch.organizationId }}</h3>
+          <div class="batch-meta">
+            <span class="batch-month">📅 {{ formatMonth(batch.salaryMonth) }}</span>
+            <span class="batch-employees">👥 {{ batch.lines?.length || 0 }} employees</span>
+          </div>
+        </div>
+        <div class="batch-amount-section">
+          <div class="batch-amount">₹{{ batch.totalAmount | number:'1.2-2' }}</div>
+          <div class="expand-icon">{{ batch.expanded ? '▼' : '▶' }}</div>
+        </div>
+      </div>
+
+      <!-- Batch Details (Expanded) -->
+      <div *ngIf="batch.expanded" class="batch-details">
+        <h4>Employee Breakdown:</h4>
+        <table class="employee-breakdown-table">
+          <thead>
+            <tr>
+              <th>Employee Name</th>
+              <th>Salary Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of batch.lines">
+              <td>{{ line.employeeName }}</td>
+              <td class="amount-cell">₹{{ line.amount | number:'1.2-2' }}</td>
+              <td>
+                <span class="status-badge status-queued">{{ line.status }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button class="btn-approve" (click)="approveBatch(batch)" [disabled]="loading">
+            <span class="btn-icon">✓</span> Approve Batch
+          </button>
+          <button class="btn-reject" (click)="openRejectModal(batch)" [disabled]="loading">
+            <span class="btn-icon">✗</span> Reject Batch
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div *ngIf="showRejectModal" class="modal-overlay" (click)="closeRejectModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Reject Payroll Batch</h3>
+        <button class="modal-close" (click)="closeRejectModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-description">
+          Please provide a detailed reason for rejecting this payroll batch from 
+          <strong>{{ selectedBatchForReview?.organizationName || 'the organization' }}</strong>.
+        </p>
+        <textarea
+          class="rejection-textarea"
+          [(ngModel)]="rejectionReason"
+          placeholder="Enter rejection reason (minimum 10 characters)..."
+          rows="5"
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeRejectModal()">Cancel</button>
+        <button class="btn-submit-reject" (click)="rejectBatch()" [disabled]="loading || rejectionReason.length < 10">
+          Submit Rejection
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

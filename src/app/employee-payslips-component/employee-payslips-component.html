@@ -1,0 +1,181 @@
+<div class="payslips-container">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <span class="header-icon">💰</span>
+        <div class="header-text">
+          <h1>My Payslips</h1>
+          <p class="subtitle">View and download your salary payslips</p>
+        </div>
+      </div>
+      <button class="btn-refresh" (click)="fetchPayslips()" [disabled]="loading">
+        <span class="refresh-icon">🔄</span> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <span class="alert-icon">⚠</span>
+    <span class="alert-text">{{ errorMessage }}</span>
+    <button class="alert-close" (click)="errorMessage = null">×</button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading your payslips...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && payslips.length === 0" class="empty-state">
+    <div class="empty-icon">📄</div>
+    <h2>No Payslips Found</h2>
+    <p>Your payslips will appear here once your salary is processed.</p>
+  </div>
+
+  <!-- Payslips Grid -->
+  <div *ngIf="!loading && payslips.length > 0 && !selectedPayslip" class="payslips-grid">
+    <div *ngFor="let payslip of payslips" class="payslip-card" (click)="viewPayslip(payslip)">
+      <div class="card-header-section">
+        <div class="period-badge">{{ payslip.periodLabel }}</div>
+        <div class="net-amount">{{ formatCurrency(payslip?.totals?.netPay || 0) }}</div>
+      </div>
+      
+      <div class="card-body-section">
+        <div class="info-row">
+          <span class="info-label">Paid On:</span>
+          <span class="info-value">{{ formatDate(payslip.payment.paidDate) }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Reference:</span>
+          <span class="info-value">{{ payslip.payment.paymentRef }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer-section">
+        <button class="btn-view" (click)="viewPayslip(payslip); $event.stopPropagation()">
+          View Details →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Payslip View -->
+  <div *ngIf="selectedPayslip" class="payslip-detail">
+    <div class="detail-header no-print">
+      <button class="btn-back" (click)="closePayslip()">← Back to List</button>
+      <div class="detail-actions">
+        <button class="btn-print" (click)="printPayslip()">🖨️ Print</button>
+        <button class="btn-download" (click)="downloadPayslip(selectedPayslip)">⬇️ Download PDF</button>
+      </div>
+    </div>
+
+    <div class="payslip-document">
+      <!-- Company Header -->
+      <div class="document-header">
+        <div class="company-info">
+          <h2>{{ selectedPayslip.organization.name }}</h2>
+          <p>{{ selectedPayslip.organization.address }}</p>
+          <p>{{ selectedPayslip.organization.contactNumber }}</p>
+        </div>
+        <div class="document-title">
+          <h1>PAYSLIP</h1>
+          <p class="period-label">{{ selectedPayslip.periodLabel }}</p>
+        </div>
+      </div>
+
+      <!-- Employee Details -->
+      <div class="employee-section">
+        <div class="section-title">Employee Details</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Employee Name:</span>
+            <span class="detail-value">{{ selectedPayslip.employee.name }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Employee Code:</span>
+            <span class="detail-value">{{ selectedPayslip.employee.code }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Department:</span>
+            <span class="detail-value">{{ selectedPayslip.employee.department }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Designation:</span>
+            <span class="detail-value">{{ selectedPayslip.employee.designation }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Earnings & Deductions -->
+      <div class="earnings-deductions-section">
+        <div class="earnings-column">
+          <div class="column-title">Earnings</div>
+          <div class="component-list">
+            <div *ngFor="let earning of selectedPayslip.earnings" class="component-item">
+              <span class="component-name">{{ earning.name }}</span>
+              <span class="component-amount">{{ formatCurrency(earning.amount) }}</span>
+            </div>
+          </div>
+          <div class="subtotal-row">
+            <span class="subtotal-label">Gross Earnings:</span>
+            <span class="subtotal-amount">{{ formatCurrency(selectedPayslip.totals.grossEarnings) }}</span>
+          </div>
+        </div>
+
+        <div class="deductions-column">
+          <div class="column-title">Deductions</div>
+          <div class="component-list">
+            <div *ngFor="let deduction of selectedPayslip.deductions" class="component-item">
+              <span class="component-name">{{ deduction.name }}</span>
+              <span class="component-amount">{{ formatCurrency(deduction.amount) }}</span>
+            </div>
+          </div>
+          <div class="subtotal-row">
+            <span class="subtotal-label">Total Deductions:</span>
+            <span class="subtotal-amount">{{ formatCurrency(selectedPayslip.totals.totalDeductions) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Net Pay -->
+      <div class="net-pay-section">
+        <div class="net-pay-row">
+          <span class="net-pay-label">Net Pay:</span>
+          <span class="net-pay-amount">{{ formatCurrency(selectedPayslip.totals.netPay) }}</span>
+        </div>
+      </div>
+
+      <!-- Payment Details -->
+      <div class="payment-section">
+        <div class="section-title">Payment Information</div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Payment Date:</span>
+            <span class="detail-value">{{ formatDate(selectedPayslip.payment.paidDate) }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Payment Reference:</span>
+            <span class="detail-value">{{ selectedPayslip.payment.paymentRef }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedPayslip.payment.bankName">
+            <span class="detail-label">Bank:</span>
+            <span class="detail-value">{{ selectedPayslip.payment.bankName }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedPayslip.payment.maskedAccount">
+            <span class="detail-label">Account:</span>
+            <span class="detail-value">{{ selectedPayslip.payment.maskedAccount }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="document-footer">
+        <p class="disclaimer">{{ selectedPayslip.disclaimer }}</p>
+        <p class="generated-date">Generated on: {{ formatDate(selectedPayslip.generatedAt) }}</p>
+      </div>
+    </div>
+  </div>
+</div>

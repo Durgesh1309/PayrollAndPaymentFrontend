@@ -43,13 +43,23 @@ export class OrganizationAdminKycService {
   }
 
   reviewEmployeeDocument(documentId: number, approve: boolean, rejectionReason?: string): Observable<any> {
-    const body = { approve, rejectionReason };
-    return this.http.post(`${this.baseUrl}/documents/${documentId}/review`, body, this.httpOptions);
-  }
+  const body = { approve, rejectionReason };
+  return this.http.post(`${this.baseUrl}/documents/${documentId}/review`, body, {
+    headers: new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`
+    }),
+    responseType: 'text' as 'json'  // Tell Angular to expect text, not JSON
+  });
+}
 
-  getPendingEmployeeBankAccounts(orgId: number): Observable<BankAccountDTO[]> {
-    return this.http.get<BankAccountDTO[]>(`${this.baseUrl}/bank-accounts/organization/${orgId}`, this.httpOptions);
-  }
+
+ getPendingEmployeeBankAccounts(orgId: number): Observable<BankAccountDTO[]> {
+  return this.http.get<BankAccountDTO[]>(
+    `${this.baseUrl}/bank-accounts/organization/${orgId}/employees`, 
+    this.httpOptions
+  );
+}
+
 
   reviewEmployeeBankAccountKyc(orgId: number, bankAccountId: number, approve: boolean, rejectionReason?: string): Observable<any> {
     const params = new URLSearchParams();

@@ -1,94 +1,249 @@
 <div class="dashboard-wrapper">
+  <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-header">
-      <img src="assets/auropay-logo.png" class="logo-img" alt="Logo" />Payroll
+      <img src="assets/auropay.png" class="logo-img" alt="Logo" />
+      <span>AuroPayXPayroll</span>
     </div>
     <nav>
-      <a class="nav-link active">Dashboard</a>
-      <a class="nav-link">My Payslips</a>
-      <a class="nav-link">My Profile</a>
-      <a class="nav-link">Attendance</a>
-      <a class="nav-link">Tax & Compliance</a>
+      <a class="nav-link" [class.active]="currentSection === 'dashboard'" (click)="showSection('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      
+      <a class="nav-link" [class.active]="currentSection === 'payslips'" (click)="showSection('payslips')">
+        <span class="icon">💰</span> My Payslips
+      </a>
+      
+      <a class="nav-link" [class.active]="currentSection === 'concerns'" (click)="showSection('concerns')">
+        <span class="icon">💬</span> My Concerns
+      </a>
+      
+      <a class="nav-link" [class.active]="currentSection === 'profile'" (click)="showSection('profile')">
+        <span class="icon">👤</span> My Profile
+      </a>
+      
+      <a class="nav-link" [class.active]="currentSection === 'change-password'" (click)="showSection('change-password')">
+        <span class="icon">🔒</span> Change Password
+      </a>
     </nav>
-    <div class="sidebar-footer">Company Details</div>
+    <div class="sidebar-footer">
+      <span class="company-name">{{ employee?.organizationName || 'Your Company' }}</span>
+    </div>
   </aside>
 
+
+  <!-- Main Content -->
   <main class="main-content">
+    <!-- Header -->
     <header class="main-header">
-      <span class="welcome-header">Welcome <b>{{ employee.fullName }}</b></span>
-      <span class="emp-header">{{ employee.designation }} &mdash; EmpCode: <b>{{ employee.employeeCode }}</b></span>
+      <div class="header-info">
+        <h1 class="welcome">Welcome, <span class="highlight">{{ employee?.fullName || 'Employee' }}</span></h1>
+        <p class="emp-meta">
+          <span *ngIf="employee?.designation">{{ employee.designation }}</span>
+          <span *ngIf="employee?.employeeCode" class="divider">•</span>
+          <span *ngIf="employee?.employeeCode">EMP-{{ employee.employeeCode }}</span>
+        </p>
+      </div>
+      <div class="header-avatar">
+        <div class="avatar-circle">{{ (employee?.fullName || 'E')[0] }}</div>
+      </div>
     </header>
 
-    <section class="emp-panel">
-      <h2>My Dashboard</h2>
-      <div class="emp-card-grid">
-        <div class="emp-summary-card">
-          <h4>Personal Details</h4>
-          <div><strong>Email:</strong> {{ employee.email }}</div>
-          <div><strong>Department:</strong> {{ employee.department }}</div>
-          <div><strong>Date of Joining:</strong> {{ employee.dateOfJoining | date }}</div>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard-section" *ngIf="currentSection === 'dashboard'">
+      
+      <!-- Status Overview Cards -->
+      <div class="status-grid">
+        
+        <!-- Document Status Card -->
+        <div class="status-card" [class.card-pending]="employee?.kycDocumentStatus === 'PENDING'"
+                                  [class.card-approved]="employee?.kycDocumentStatus === 'APPROVED'"
+                                  [class.card-rejected]="employee?.kycDocumentStatus === 'REJECTED'"
+                                  [class.card-not-uploaded]="!employee?.kycDocumentStatus || employee?.kycDocumentStatus === 'NOT_UPLOADED'">
+          <div class="card-header">
+            <span class="card-icon">📄</span>
+            <h3>KYC Document Status</h3>
+          </div>
+          <div class="card-body">
+            <div class="status-badge" *ngIf="employee?.kycDocumentStatus">
+              <span class="badge" [class]="employee.kycDocumentStatus.toLowerCase()">
+                {{ employee.kycDocumentStatus }}
+              </span>
+            </div>
+            <div class="status-badge" *ngIf="!employee?.kycDocumentStatus">
+              <span class="badge not-uploaded">NOT UPLOADED</span>
+            </div>
+            
+            <p class="status-message" *ngIf="employee?.kycDocumentStatus === 'PENDING'">
+              Your KYC document is under review by your organization.
+            </p>
+            <p class="status-message" *ngIf="employee?.kycDocumentStatus === 'APPROVED'">
+              ✓ Your KYC document has been verified and approved.
+            </p>
+            <p class="status-message" *ngIf="employee?.kycDocumentStatus === 'REJECTED'">
+              Your KYC document was rejected. Please re-upload with correct information.
+            </p>
+            <p class="status-message" *ngIf="!employee?.kycDocumentStatus || employee?.kycDocumentStatus === 'NOT_UPLOADED'">
+              Please upload your KYC document to complete your profile.
+            </p>
+          </div>
+          <div class="card-actions">
+            <button class="btn-primary" 
+                    (click)="openKycUpdate()"
+                    *ngIf="!employee?.kycDocumentStatus || employee?.kycDocumentStatus === 'REJECTED' || employee?.kycDocumentStatus === 'NOT_UPLOADED'">
+              <span class="icon">📤</span> Upload KYC
+            </button>
+            <span class="info-text" *ngIf="employee?.kycDocumentStatus === 'PENDING'">
+              Please wait for organization approval
+            </span>
+          </div>
         </div>
 
-        <div class="emp-summary-card">
-          <h4>Bank/KYC Status</h4>
-          <div>
-            <strong>Bank Account:</strong> {{ employee.bankAccountNumber ? '****' + (employee.bankAccountNumber | slice:-4) : 'Not Provided' }}
-          </div>
-          <div>
-            <strong>KYC Status:</strong>
-            <span class="kyc-status" [ngClass]="employee.kycStatus">{{ employee.kycStatus | titlecase }}</span>
-          </div>
-          <div *ngIf="employee.kycStatus !== 'approved'">
-          <button (click)="openKycUpdate()"
-  [disabled]="employee.kycDocumentStatus === 'PENDING' || employee.kycDocumentStatus === 'APPROVED'">
-  Update/Upload KYC
-</button>
 
-<div *ngIf="employee.kycDocumentStatus === 'PENDING'">KYC verification pending.</div>
-<div *ngIf="employee.kycDocumentStatus === 'APPROVED'">KYC verified.</div>
-<div *ngIf="employee.kycDocumentStatus === 'REJECTED'">KYC rejected, upload again.</div>
-
+        <!-- Bank Account Status Card -->
+        <div class="status-card" [class.card-pending]="employee?.bankKycStatus === 'PENDING'"
+                                  [class.card-verified]="employee?.bankKycStatus === 'VERIFIED'"
+                                  [class.card-rejected]="employee?.bankKycStatus === 'REJECTED'"
+                                  [class.card-not-provided]="!employee?.bankAccountNumber">
+          <div class="card-header">
+            <span class="card-icon">🏦</span>
+            <h3>Bank Account KYC</h3>
           </div>
-          <div *ngIf="employee.kycStatus === 'approved' && !employee.accountVerified">
-            <button class="bank-update-btn" (click)="openBankAccountUpdate()" [disabled]="!employee?.id || !employee?.organizationId">Update Bank Account</button>
+          <div class="card-body">
+            <div class="status-badge" *ngIf="employee?.bankKycStatus">
+              <span class="badge" [class]="employee.bankKycStatus.toLowerCase()">
+                {{ employee.bankKycStatus }}
+              </span>
+            </div>
+            <div class="status-badge" *ngIf="!employee?.bankKycStatus">
+              <span class="badge not-provided">NOT PROVIDED</span>
+            </div>
+            
+            <div class="bank-info" *ngIf="employee?.bankAccountNumber">
+              <p><strong>Account:</strong> ****{{ employee.bankAccountNumber.slice(-4) }}</p>
+              <p *ngIf="employee?.bankName"><strong>Bank:</strong> {{ employee.bankName }}</p>
+            </div>
+            
+            <p class="status-message" *ngIf="employee?.bankKycStatus === 'PENDING'">
+              Your bank account is awaiting verification by your organization.
+            </p>
+            <p class="status-message" *ngIf="employee?.bankKycStatus === 'VERIFIED'">
+              ✓ Your bank account is verified. Ready for salary disbursement!
+            </p>
+            <p class="status-message" *ngIf="employee?.bankKycStatus === 'REJECTED'">
+              Bank account was rejected. Please update with correct details.
+            </p>
+            <p class="status-message" *ngIf="!employee?.bankAccountNumber">
+              No bank account information provided yet.
+            </p>
+          </div>
+          <div class="card-actions">
+            <span class="success-text" *ngIf="employee?.bankKycStatus === 'VERIFIED'">
+              ✓ All Set!
+            </span>
+            <span class="info-text" *ngIf="employee?.bankKycStatus === 'PENDING'">
+              Please wait for organization approval
+            </span>
           </div>
         </div>
 
-        <div class="emp-summary-card">
-          <h4>Payroll Summary</h4>
-          <div><strong>Current Salary:</strong> ₹{{ employee.currentSalary | number }}</div>
-          <strong>Last Payment:</strong>
-          {{ employee.lastPaymentDate ? (employee.lastPaymentDate | date:'mediumDate') : 'Not available' }}
-          <br />
-          <strong>Next Payment:</strong>
-          {{ employee.nextPaymentDate ? (employee.nextPaymentDate | date:'mediumDate') : 'Not available' }}
-        </div>
 
-        <div class="emp-summary-card">
-          <h4>Latest Activity</h4>
-          <ul>
-            <li *ngFor="let act of employee.recentActivities">{{ act }}</li>
-            <li *ngIf="!employee.recentActivities?.length">No recent activity.</li>
-          </ul>
+      </div>
+
+
+      <!-- Employee Information Card -->
+      <div class="info-card" *ngIf="employee">
+        <h3>Personal Information</h3>
+        <div class="info-grid">
+          <div class="info-item" *ngIf="employee.email">
+            <span class="label">Email</span>
+            <span class="value">{{ employee.email }}</span>
+          </div>
+          <div class="info-item" *ngIf="employee.department">
+            <span class="label">Department</span>
+            <span class="value">{{ employee.department }}</span>
+          </div>
+          <div class="info-item" *ngIf="employee.dateOfJoining">
+            <span class="label">Date of Joining</span>
+            <span class="value">{{ employee.dateOfJoining | date:'mediumDate' }}</span>
+          </div>
+          <div class="info-item" *ngIf="employee.currentSalary">
+            <span class="label">Current Salary</span>
+            <span class="value">₹{{ employee.currentSalary | number }}</span>
+          </div>
         </div>
       </div>
 
-      <!-- Modals -->
-       <!-- Somewhere under My Profile or a Security panel -->
-<app-change-password
-  *ngIf="employee?.id && employee?.organizationId"
-  [orgId]="employee.organizationId"
-  [employeeId]="employee.id"
-  [logoutAfterSuccess]="false"
-  (changed)="refreshEmployeeData()">
-</app-change-password>
 
-      <app-kyc-document-upload-component
-        *ngIf="showKycUpload && employee?.id && employee?.organizationId"
-        [employeeId]="employee.id"
-        [orgId]="employee.organizationId"
-        (close)="onModalClose()">
-      </app-kyc-document-upload-component>
     </section>
+
+
+    <!-- Payslips Section -->
+    <section class="payslips-section" *ngIf="currentSection === 'payslips'">
+      <app-employee-payslips-component></app-employee-payslips-component>
+    </section>
+
+
+    <!-- ✅ NEW - CONCERNS SECTION -->
+    <section class="concerns-section" *ngIf="currentSection === 'concerns'">
+      <div class="section-header">
+        <h2>My Concerns</h2>
+        <button class="btn-primary" (click)="showRaiseConcernModal = true">
+          <span class="icon">➕</span> Raise Concern
+        </button>
+      </div>
+      
+      <app-employee-concerns-list 
+        *ngIf="employee?.id && employee?.organizationId"
+        [orgId]="employee.organizationId" 
+        [employeeId]="employee.id">
+      </app-employee-concerns-list>
+    </section>
+
+
+    <!-- Profile Section -->
+
+
+    <!-- Change Password Section -->
+    <section class="password-section" *ngIf="currentSection === 'change-password'">
+      <h2>Change Password</h2>
+      <app-change-password
+        *ngIf="employee?.id && employee?.organizationId"
+        [orgId]="employee.organizationId"
+        [employeeId]="employee.id"
+        [logoutAfterSuccess]="false"
+        (changed)="refreshEmployeeData()">
+      </app-change-password>
+    </section>
+    <!-- Profile Section -->
+<section class="profile-section" *ngIf="currentSection === 'profile'">
+  <app-employee-profile 
+    *ngIf="employee"
+    [employee]="employee">
+  </app-employee-profile>
+</section>
+
+
+
+    <!-- KYC Upload Modal -->
+    <app-kyc-document-upload-component
+      *ngIf="showKycUpload && employee?.id && employee?.organizationId"
+      [employeeId]="employee.id"
+      [orgId]="employee.organizationId"
+      (close)="onModalClose()">
+    </app-kyc-document-upload-component>
+
+
+    <!-- ✅ NEW - RAISE CONCERN MODAL -->
+    <app-employee-raise-concern
+      *ngIf="showRaiseConcernModal && employee?.id && employee?.organizationId"
+      [orgId]="employee.organizationId"
+      [employeeId]="employee.id"
+      (close)="showRaiseConcernModal = false"
+      (concernCreated)="onConcernCreated()">
+    </app-employee-raise-concern>
+
+
   </main>
 </div>

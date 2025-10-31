@@ -1,38 +1,165 @@
-<h2>Employees</h2>
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Designation</th>
-      <th>Salary Template</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let employee of employees">
-      <td>{{ employee.fullName }}</td>
-      <td>{{ employee.email }}</td>
-      <td>{{ employee.designation }}</td>
-      <td>{{ employee.salaryTemplateName || 'Not Assigned' }}</td>
-      <td>
-        <button (click)="openAssignTemplate(employee.id)">
-          Assign Template
-        </button>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-<!-- Boxed modal, Close is centered below form -->
-<div *ngIf="selectedEmployeeId !== null" class="modal-overlay">
-  <div class="assign-modal-content">
-    <app-assign-salary-template-component 
-      [employeeId]="selectedEmployeeId"
-      (assignmentComplete)="onAssignmentComplete()">
-    </app-assign-salary-template-component>
-    <div class="modal-close-row">
-      <button (click)="selectedEmployeeId = null">Close</button>
+<!-- employee-list-component.html - COMPLETE ENHANCED VERSION -->
+<div class="employee-container">
+  <!-- Header with Actions -->
+  <div class="employee-header">
+    <div class="header-left">
+      <h2>👥 Employee Management</h2>
+      <span class="employee-count">{{ filteredEmployees.length }} of {{ employees.length }} employees</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-filter" (click)="showFilters = !showFilters">
+        {{ showFilters ? '✕ Hide' : '🔍 Show' }} Filters
+      </button>
+      <button class="btn-export-csv" (click)="exportCsv()" [disabled]="isExporting">
+        <span *ngIf="!isExporting">📊 Export CSV</span>
+        <span *ngIf="isExporting">⏳ Exporting...</span>
+      </button>
     </div>
   </div>
+
+  <!-- ✅ NEW - Advanced Filter Panel -->
+  <div class="filter-panel" *ngIf="showFilters">
+    <div class="filter-section">
+      <h3>🎯 Filter Employees</h3>
+      
+      <!-- Search Box -->
+      <div class="filter-row">
+        <div class="filter-item filter-full">
+          <label>Search</label>
+          <input 
+            type="text" 
+            [(ngModel)]="filters.search" 
+            placeholder="Search by name, email, or employee code..."
+            class="filter-input"
+            (keyup.enter)="applyFilters()"
+          />
+        </div>
+      </div>
+
+      <!-- Status, Department, Designation -->
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>Status</label>
+          <select [(ngModel)]="filters.status" class="filter-select">
+            <option value="">All Statuses</option>
+            <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Department</label>
+          <select [(ngModel)]="filters.department" class="filter-select">
+            <option value="">All Departments</option>
+            <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Designation</label>
+          <input 
+            type="text" 
+            [(ngModel)]="filters.designation" 
+            placeholder="e.g., Manager, Developer"
+            class="filter-input"
+          />
+        </div>
+      </div>
+
+      <!-- Joining Date Range -->
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>Joined From</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filters.joiningFrom" 
+            class="filter-input"
+          />
+        </div>
+        <div class="filter-item">
+          <label>Joined To</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filters.joiningTo" 
+            class="filter-input"
+          />
+        </div>
+      </div>
+
+      <!-- Filter Actions -->
+      <div class="filter-actions">
+        <button class="btn-apply-filters" (click)="applyFilters()">
+          ✓ Apply Filters
+        </button>
+        <button class="btn-clear-filters" (click)="clearFilters()">
+          ✕ Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading employees...</p>
+  </div>
+
+  <!-- Employee Table -->
+  <div *ngIf="!isLoading && filteredEmployees.length > 0" class="table-wrapper">
+    <table class="employee-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Employee Code</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Joining Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let emp of filteredEmployees">
+          <td>{{ emp.id }}</td>
+          <td class="emp-code">{{ emp.employeeCode }}</td>
+          <td class="emp-name">{{ emp.fullName }}</td>
+          <td class="emp-email">{{ emp.email }}</td>
+          <td>
+            <span class="dept-badge">{{ emp.department || '-' }}</span>
+          </td>
+          <td>{{ emp.designation || '-' }}</td>
+          <td>{{ emp.dateOfJoining || '-' }}</td>
+          <td>
+            <span class="status-badge" [class.status-active]="emp.status === 'ACTIVE'">
+              {{ emp.status || 'ACTIVE' }}
+            </span>
+          </td>
+          <td>
+            <button class="btn-assign" (click)="openAssignSalary(emp.id)">
+              Assign Salary
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredEmployees.length === 0" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No Employees Found</h3>
+    <p *ngIf="filters.search || filters.department">Try adjusting your filters to see more results.</p>
+    <p *ngIf="!filters.search && !filters.department">No employees have been added yet.</p>
+    <button class="btn-clear-filters" (click)="clearFilters()" *ngIf="filters.search || filters.department">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Assign Salary Modal -->
+<app-assign-salary-template-component
+  *ngIf="selectedEmployeeId !== null"
+  [employeeId]="selectedEmployeeId"
+  (assignmentComplete)="closeAssignSalary()"
+></app-assign-salary-template-component>
 </div>

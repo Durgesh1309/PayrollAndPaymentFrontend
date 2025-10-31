@@ -1,0 +1,134 @@
+<div class="concerns-container">
+  <div class="loading" *ngIf="isLoading">Loading concerns...</div>
+  
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoading && concerns.length === 0">
+    <div class="empty-icon">💬</div>
+    <h3>No Concerns Yet</h3>
+    <p>You haven't raised any concerns. Click "Raise Concern" to submit one.</p>
+  </div>
+
+  <div class="concerns-list" *ngIf="!isLoading && concerns.length > 0">
+    <div class="concern-card" *ngFor="let concern of concerns" (click)="openConcernDetail(concern)">
+      <div class="concern-header">
+        <div class="concern-title">
+          <span class="category-badge">{{ getCategoryLabel(concern.category) }}</span>
+          <h3>{{ concern.subject || 'No Subject' }}</h3>
+        </div>
+        <span class="status-badge" [ngClass]="getStatusClass(concern.status)">
+          {{ concern.status }}
+        </span>
+      </div>
+
+      <div class="concern-body">
+        <p class="concern-description">{{ concern.description | slice:0:150 }}{{ concern.description.length > 150 ? '...' : '' }}</p>
+        
+        <div class="concern-meta">
+          <span class="meta-item">
+            <span class="icon">📅</span>
+            {{ concern.createdAt | date:'short' }}
+          </span>
+          <span class="meta-item" *ngIf="concern.updatedAt !== concern.createdAt">
+            <span class="icon">🔄</span>
+            Updated: {{ concern.updatedAt | date:'short' }}
+          </span>
+        </div>
+
+        <div class="attachments" *ngIf="concern.attachmentRefs && concern.attachmentRefs.length > 0">
+          <p class="attachments-label">📎 {{ concern.attachmentRefs.length }} attachment(s)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ NEW - CONCERN DETAIL MODAL (same as org admin view but read-only) -->
+<div class="modal-overlay" *ngIf="showDetailModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Concern Details</h2>
+      <button class="close-btn" (click)="closeModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedConcern">
+      <!-- Concern Info -->
+      <div class="concern-detail-header">
+        <div class="detail-row">
+          <span class="label">Category:</span>
+          <span class="category-badge">{{ getCategoryLabel(selectedConcern.category) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Status:</span>
+          <span class="status-badge" [ngClass]="getStatusClass(selectedConcern.status)">
+            {{ selectedConcern.status }}
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Created:</span>
+          <span>{{ selectedConcern.createdAt | date:'medium' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="selectedConcern.updatedAt !== selectedConcern.createdAt">
+          <span class="label">Last Updated:</span>
+          <span>{{ selectedConcern.updatedAt | date:'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="concern-subject">
+        <h3>{{ selectedConcern.subject }}</h3>
+      </div>
+
+      <div class="concern-description">
+        <p>{{ selectedConcern.description }}</p>
+      </div>
+
+      <!-- Attachments -->
+      <div class="attachments" *ngIf="selectedConcern.attachmentRefs && selectedConcern.attachmentRefs.length > 0">
+        <p class="attachments-label">📎 Attachments:</p>
+        <a *ngFor="let ref of selectedConcern.attachmentRefs" [href]="ref" target="_blank" class="attachment-link">
+          View Document
+        </a>
+      </div>
+
+      <!-- ✅ NEW - Event Timeline (shows admin comments!) -->
+      <div class="timeline-section" *ngIf="concernEvents.length > 0">
+        <h4>Activity Timeline</h4>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let event of concernEvents">
+            <div class="timeline-icon">
+              <span *ngIf="event.action === 'CREATED'">✨</span>
+              <span *ngIf="event.action === 'COMMENTED'">💬</span>
+              <span *ngIf="event.action === 'STATUS_CHANGED'">🔄</span>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-action">{{ event.action }}</span>
+                <span class="timeline-role" 
+                      [class.role-employee]="event.actorRole === 'EMPLOYEE'"
+                      [class.role-org]="event.actorRole === 'ORGANIZATION_ADMIN'">
+                  {{ event.actorRole === 'ORGANIZATION_ADMIN' ? 'Organization Admin' : 'You' }}
+                </span>
+              </div>
+              <p class="timeline-note" *ngIf="event.note">{{ event.note }}</p>
+              <p class="timeline-status" *ngIf="event.fromStatus && event.toStatus">
+                Status changed: <strong>{{ event.fromStatus }}</strong> → <strong>{{ event.toStatus }}</strong>
+              </p>
+              <span class="timeline-date">{{ event.createdAt | date:'short' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info message for employee -->
+      <div class="info-box">
+        <p><strong>💡 Note:</strong> Your organization's admin team can see this concern and will respond to you through comments shown in the timeline above.</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-primary" (click)="closeModal()">Close</button>
+    </div>
+  </div>
+</div>

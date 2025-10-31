@@ -1,0 +1,215 @@
+<!-- Toast Notification -->
+<div class="toast-notification" 
+     *ngIf="showToast" 
+     [class.toast-success]="toastType === 'success'"
+     [class.toast-error]="toastType === 'error'">
+  <span class="toast-icon">
+    <span *ngIf="toastType === 'success'">✓</span>
+    <span *ngIf="toastType === 'error'">✗</span>
+  </span>
+  <span class="toast-message">{{ toastMessage }}</span>
+</div>
+
+<div class="profile-container">
+  <!-- Header -->
+  <div class="profile-header">
+    <div class="header-left">
+      <div class="avatar-large">
+        {{ (employee?.fullName || 'E')[0] }}
+      </div>
+      <div class="header-info">
+        <h2>{{ employee?.fullName }}</h2>
+        <p class="subtitle">{{ employee?.designation || 'Employee' }} • {{ employee?.employeeCode }}</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-edit" *ngIf="!isEditMode" (click)="enableEditMode()">
+        <span class="icon">✏️</span> Edit Profile
+      </button>
+      <button class="btn-save" *ngIf="isEditMode" (click)="saveProfile()" [disabled]="isSaving">
+        <span class="spinner" *ngIf="isSaving"></span>
+        <span *ngIf="!isSaving">💾 Save Changes</span>
+        <span *ngIf="isSaving">Saving...</span>
+      </button>
+      <button class="btn-cancel" *ngIf="isEditMode" (click)="cancelEdit()" [disabled]="isSaving">
+        ✖️ Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content">
+    
+    <!-- Personal Information Section -->
+    <div class="profile-section">
+      <div class="section-header">
+        <h3>📋 Personal Information</h3>
+      </div>
+      <div class="section-body">
+        <div class="info-grid">
+          
+          <!-- Full Name (Read-only) -->
+          <div class="info-field">
+            <label>Full Name</label>
+            <div class="field-value">{{ employee?.fullName || 'N/A' }}</div>
+          </div>
+
+          <!-- Email (Read-only) -->
+          <div class="info-field">
+            <label>Primary Email</label>
+            <div class="field-value">{{ employee?.email || 'N/A' }}</div>
+          </div>
+
+          <!-- Phone (Editable) -->
+          <div class="info-field" [class.edit-mode]="isEditMode">
+            <label>Phone Number</label>
+            <div class="field-value" *ngIf="!isEditMode">
+              {{ employee?.phone || 'Not provided' }}
+            </div>
+            <div class="field-edit" *ngIf="isEditMode">
+              <input 
+                type="text" 
+                [(ngModel)]="editForm.phone" 
+                class="form-input"
+                [class.error]="errors.phone"
+                placeholder="+91 9876543210"
+                maxlength="15">
+              <span class="error-message" *ngIf="errors.phone">{{ errors.phone }}</span>
+            </div>
+          </div>
+
+          <!-- Alternate Email (Editable) -->
+          <div class="info-field" [class.edit-mode]="isEditMode">
+            <label>Alternate Email</label>
+            <div class="field-value" *ngIf="!isEditMode">
+              {{ employee?.altEmail || 'Not provided' }}
+            </div>
+            <div class="field-edit" *ngIf="isEditMode">
+              <input 
+                type="email" 
+                [(ngModel)]="editForm.altEmail" 
+                class="form-input"
+                [class.error]="errors.altEmail"
+                placeholder="alternate@example.com"
+                maxlength="100">
+              <span class="error-message" *ngIf="errors.altEmail">{{ errors.altEmail }}</span>
+            </div>
+          </div>
+
+          <!-- Address (Editable) -->
+          <div class="info-field full-width" [class.edit-mode]="isEditMode">
+            <label>Address</label>
+            <div class="field-value" *ngIf="!isEditMode">
+              {{ employee?.address || 'Not provided' }}
+            </div>
+            <div class="field-edit" *ngIf="isEditMode">
+              <textarea 
+                [(ngModel)]="editForm.address" 
+                class="form-textarea"
+                [class.error]="errors.address"
+                placeholder="Enter your complete address"
+                rows="3"
+                maxlength="255"></textarea>
+              <span class="char-count">{{ editForm.address?.length || 0 }}/255</span><span class="char-count">{{ editForm.address.length || 0 }}/255</span>
+              <span class="error-message" *ngIf="errors.address">{{ errors.address }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Employment Details Section -->
+    <div class="profile-section">
+      <div class="section-header">
+        <h3>💼 Employment Details</h3>
+      </div>
+      <div class="section-body">
+        <div class="info-grid">
+          
+          <div class="info-field">
+            <label>Employee Code</label>
+            <div class="field-value">{{ employee?.employeeCode || 'N/A' }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>Designation</label>
+            <div class="field-value">{{ employee?.designation || 'N/A' }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>Department</label>
+            <div class="field-value">{{ employee?.department || 'N/A' }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>Date of Joining</label>
+            <div class="field-value">{{ employee?.dateOfJoining | date:'mediumDate' }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>Organization</label>
+            <div class="field-value">{{ employee?.organizationName || 'N/A' }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>Employment Status</label>
+            <div class="field-value">
+              <span class="badge badge-active">ACTIVE</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Salary Details Section -->
+    <div class="profile-section" *ngIf="employee?.salaryTemplateName">
+      <div class="section-header">
+        <h3>💰 Salary Information</h3>
+      </div>
+      <div class="section-body">
+        <div class="info-grid">
+          
+          <div class="info-field">
+            <label>Salary Template</label>
+            <div class="field-value">{{ employee.salaryTemplateName }}</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Bank Details Section -->
+    <div class="profile-section" *ngIf="employee?.bankAccountNumber">
+      <div class="section-header">
+        <h3>🏦 Bank Account Details</h3>
+      </div>
+      <div class="section-body">
+        <div class="info-grid">
+          
+          <div class="info-field">
+            <label>Bank Name</label>
+            <div class="field-value">{{ employee.bankName || 'N/A' }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>Account Number</label>
+            <div class="field-value">{{ maskAccountNumber(employee.bankAccountNumber) }}</div>
+          </div>
+
+          <div class="info-field">
+            <label>KYC Status</label>
+            <div class="field-value">
+              <span class="badge" [class]="'badge-' + (employee.bankKycStatus?.toLowerCase() || 'pending')">
+                {{ employee.bankKycStatus || 'PENDING' }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

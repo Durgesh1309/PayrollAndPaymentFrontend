@@ -1,60 +1,166 @@
 <div class="dashboard-wrapper">
+  <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-header">
-      <img src="assets/auropay-logo.png" class="logo-img"> Payroll Admin
+      <img src="assets/auropay.png" class="logo-img" alt="Logo"> 
+      <span>Payroll Admin</span>
     </div>
     <nav>
-      <a class="nav-link" [class.active]="currentSection==='dashboard'" (click)="showSection('dashboard')">Dashboard</a>
-      <a class="nav-link" [class.active]="currentSection==='pending'" (click)="showSection('pending')">Pending Documents</a>
-      <a class="nav-link" [class.active]="currentSection==='orgs'" (click)="showSection('orgs')">Organizations</a>
-      <a class="nav-link" [class.active]="currentSection==='reports'" (click)="showSection('reports')">Reports</a>
+      <a class="nav-link" [class.active]="currentSection==='dashboard'" (click)="showSection('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a class="nav-link" [class.active]="currentSection==='pending'" (click)="showSection('pending')">
+        <span class="nav-icon">📄</span> Pending Documents
+        <span class="badge-count" *ngIf="stats.pendingDocs > 0">{{ stats.pendingDocs }}</span>
+      </a>
+      
+      <!-- ✅ FIXED: Changed [class.selected] to [class.active] for consistency -->
+      <a class="nav-link" [class.active]="currentSection === 'vendor-kyc'" (click)="showSection('vendor-kyc')">
+        <span class="nav-icon">🏢</span> Vendor KYC Reviews
+        <span class="badge-count" *ngIf="stats.pendingVendorKyc > 0">{{ stats.pendingVendorKyc }}</span>
+      </a>
+
+      <a class="nav-link" [class.active]="currentSection === 'vendor-payments'" (click)="showSection('vendor-payments')">
+        <span class="nav-icon">💸</span> Vendor Payments
+        <span class="badge-count" *ngIf="stats.pendingVendorPayments > 0">{{ stats.pendingVendorPayments }}</span>
+      </a>
+
+      <a class="nav-link" [class.active]="currentSection==='payroll-batches'" (click)="showSection('payroll-batches')">
+        <span class="nav-icon">💰</span> Payroll Batches
+        <span class="badge-count" *ngIf="stats.pendingPayrollBatches > 0">{{ stats.pendingPayrollBatches }}</span>
+      </a>
+      
+      <a class="nav-link" [class.active]="currentSection==='org-bank-kyc'" (click)="showSection('org-bank-kyc')">
+        <span class="nav-icon">🏦</span> Organization Bank KYC
+        <span class="badge-count" *ngIf="stats.pendingBankKyc > 0">{{ stats.pendingBankKyc }}</span>
+      </a>
+
+      <a class="nav-link" [class.active]="currentSection==='orgs'" (click)="showSection('orgs')">
+        <span class="nav-icon">🏢</span> Organizations
+        <span class="badge-count" *ngIf="stats.pendingOrgs > 0">{{ stats.pendingOrgs }}</span>
+      </a>
+
+      <a class="nav-link" [class.active]="currentSection === 'approved-batches'" (click)="showSection('approved-batches')">
+        <span class="nav-icon">✅</span> Execute Batches
+      </a>
     </nav>
-    <div class="sidebar-footer">Admin Controls</div>
+
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <span class="admin-avatar">{{ adminName[0] || 'A' }}</span>
+        <span class="admin-name">{{ adminName }}</span>
+      </div>
+    </div>
   </aside>
+
+  <!-- Main Content -->
   <main class="main-content">
     <header class="main-header">
-      <div class="header-group">
-        <span class="welcome">Welcome <b>{{ adminName }}</b></span>
-        <span class="role-label">Admin Panel</span>
+      <div class="header-info">
+        <h1 class="welcome">Welcome, <span class="highlight">{{ adminName }}</span></h1>
+        <p class="role-label">Bank Admin Panel</p>
       </div>
-      <div class="profile-avatar"><span>{{ adminName[0] || '?' }}</span></div>
+      <div class="profile-avatar">
+        <span>{{ adminName[0] || '?' }}</span>
+      </div>
     </header>
 
-    <!-- Stunning, responsive dashboard cards -->
+    <!-- Dashboard Overview -->
     <section class="overview-panel" *ngIf="currentSection === 'dashboard'">
-      <div class="card-row">
-        <div class="summary-card card-orgs">
-          <div class="card-title">Total Organizations</div>
-          <div class="card-value">{{ stats.organizations }}</div>
+      <div class="stats-grid">
+        <div class="stat-card card-orgs" (click)="showSection('orgs')">
+          <div class="stat-icon">🏢</div>
+          <div class="stat-value">{{ stats.pendingOrgs }}</div>
+          <div class="stat-label">Pending Organizations</div>
+          <div class="stat-action">Review →</div>
         </div>
-        <div class="summary-card card-pending">
-          <div class="card-title">Pending Documents</div>
-          <div class="card-value">{{ stats.pendingDocs }}</div>
+
+        <div class="stat-card card-payroll" (click)="showSection('payroll-batches')">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value">{{ stats.pendingPayrollBatches }}</div>
+          <div class="stat-label">Pending Payroll Batches</div>
+          <div class="stat-action">Review →</div>
         </div>
-        <div class="summary-card card-approved">
-          <div class="card-title">Approved Today</div>
-          <div class="card-value">{{ stats.approvedToday }}</div>
+
+        <div class="stat-card card-pending" (click)="showSection('pending')">
+          <div class="stat-icon">📄</div>
+          <div class="stat-value">{{ stats.pendingDocs }}</div>
+          <div class="stat-label">Pending Documents</div>
+          <div class="stat-action">Review →</div>
+        </div>
+
+        <div class="stat-card card-kyc" (click)="showSection('org-bank-kyc')">
+          <div class="stat-icon">🏦</div>
+          <div class="stat-value">{{ stats.pendingBankKyc }}</div>
+          <div class="stat-label">Pending Bank KYC</div>
+          <div class="stat-action">Review →</div>
+        </div>
+
+        <!-- ✅ NEW: Vendor KYC Stat Card -->
+        <div class="stat-card card-vendor-kyc" (click)="showSection('vendor-kyc')">
+          <div class="stat-icon">🏢</div>
+          <div class="stat-value">{{ stats.pendingVendorKyc }}</div>
+          <div class="stat-label">Vendor KYC Pending</div>
+          <div class="stat-action">Review →</div>
+        </div>
+
+        <!-- ✅ NEW: Vendor Payments Stat Card -->
+        <div class="stat-card card-vendor-payment" (click)="showSection('vendor-payments')">
+          <div class="stat-icon">💸</div>
+          <div class="stat-value">{{ stats.pendingVendorPayments }}</div>
+          <div class="stat-label">Vendor Payment Batches</div>
+          <div class="stat-action">Review →</div>
         </div>
       </div>
-      <div class="quick-action-row">
-        <button (click)="showSection('pending')" class="quick-btn">
-          Review Pending Documents
-        </button>
-        <button (click)="showSection('orgs')" class="quick-btn">
-          View Organizations
-        </button>
-        <button (click)="showSection('reports')" class="quick-btn">
-          Analytics & Reports
-        </button>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="action-grid">
+          <button class="action-btn" (click)="showSection('payroll-batches')">
+            <span class="action-icon">💰</span>
+            <span class="action-text">Review Payroll Batches</span>
+          </button>
+          <button class="action-btn" (click)="showSection('orgs')">
+            <span class="action-icon">🏢</span>
+            <span class="action-text">Verify Organizations</span>
+          </button>
+          <button class="action-btn" (click)="showSection('org-bank-kyc')">
+            <span class="action-icon">🏦</span>
+            <span class="action-text">Approve Bank KYC</span>
+          </button>
+          <!-- ✅ NEW: Vendor Quick Actions -->
+          <button class="action-btn" (click)="showSection('vendor-kyc')">
+            <span class="action-icon">🏢</span>
+            <span class="action-text">Review Vendor KYC</span>
+          </button>
+          <button class="action-btn" (click)="showSection('vendor-payments')">
+            <span class="action-icon">💸</span>
+            <span class="action-text">Process Vendor Payments</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- Drill-downs rendered only when selected -->
+    <!-- Section Components -->
     <app-admin-pending-documents-component *ngIf="currentSection==='pending'"></app-admin-pending-documents-component>
+    <app-bank-payroll-batch-review *ngIf="currentSection==='payroll-batches'" (batchReviewed)="onBatchReviewed()"></app-bank-payroll-batch-review>
+    <app-admin-org-bank-kyc-list *ngIf="currentSection==='org-bank-kyc'"></app-admin-org-bank-kyc-list>
     <app-admin-organizations *ngIf="currentSection==='orgs'"></app-admin-organizations>
-    <div *ngIf="currentSection==='reports'" class="placeholder-panel">
-      <h3>Reports & Analytics</h3>
-      <p>Graphs and data visualizations go here...</p>
-    </div>
+    
+    <section *ngIf="currentSection === 'approved-batches'">
+      <app-bank-approved-batches-component></app-bank-approved-batches-component>
+    </section>
+
+    <!-- ✅ NEW: Vendor KYC Section -->
+    <section *ngIf="currentSection === 'vendor-kyc'">
+      <app-vendor-kyc-review></app-vendor-kyc-review>
+    </section>
+
+    <!-- ✅ NEW: Vendor Payments Section -->
+    <section *ngIf="currentSection === 'vendor-payments'">
+      <app-bank-vendor-payment-review></app-bank-vendor-payment-review>
+    </section>
+
   </main>
 </div>

@@ -108,3 +108,23 @@ body {
     padding: 2rem 1rem;
   }
 }
+.forgot-password-link {
+  /* Align right and add some spacing */
+  text-align: right;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.forgot-password-link .link {
+  color: #667eea;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.forgot-password-link .link:hover {
+  color: #764ba2;
+  text-decoration: underline;
+}
+

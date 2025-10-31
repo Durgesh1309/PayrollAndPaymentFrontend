@@ -1,0 +1,360 @@
+<!-- org-concerns-list-component.html - COMPLETE FIXED VERSION -->
+<div class="concerns-container">
+  <!-- Header with Filter & Export Actions -->
+  <div class="concerns-header">
+    <div class="header-left">
+      <h2>📋 Employee Concerns</h2>
+      <span class="concern-count">{{ concerns.length }} total concerns</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-filter" (click)="showAdvancedFilters = !showAdvancedFilters">
+        🔍 {{ showAdvancedFilters ? 'Hide' : 'Show' }} Filters
+      </button>
+      <button class="btn-export" (click)="exportCsv()" [disabled]="isExporting">
+        <span *ngIf="!isExporting">📊 Export CSV</span>
+        <span *ngIf="isExporting">⏳ Exporting...</span>
+      </button>
+      <button class="btn-export-pdf" (click)="exportPdf()" [disabled]="isExporting">
+        <span *ngIf="!isExporting">📄 Export PDF</span>
+        <span *ngIf="isExporting">⏳ Exporting...</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ✅ Advanced Filter Panel -->
+  <div class="filter-panel" *ngIf="showAdvancedFilters">
+    <div class="filter-section">
+      <h3>🎯 Filter Concerns</h3>
+      
+      <!-- Search Box -->
+      <div class="filter-row">
+        <div class="filter-item filter-full">
+          <label>Search in Subject/Description</label>
+          <input 
+            type="text" 
+            [(ngModel)]="filters.search" 
+            placeholder="Type to search concerns..."
+            class="filter-input"
+          />
+        </div>
+      </div>
+
+      <!-- Status Filters (Multi-Select) -->
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>Status</label>
+          <div class="checkbox-group">
+            <label *ngFor="let status of statusOptions" class="checkbox-label">
+              <input 
+                type="checkbox" 
+                [checked]="filters.status.includes(status)"
+                (change)="toggleStatusFilter(status)"
+              />
+              <span class="checkbox-text">{{ status }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Category Filters (Multi-Select) -->
+        <div class="filter-item">
+          <label>Category</label>
+          <div class="checkbox-group">
+            <label *ngFor="let category of categoryOptions" class="checkbox-label">
+              <input 
+                type="checkbox" 
+                [checked]="filters.category.includes(category)"
+                (change)="toggleCategoryFilter(category)"
+              />
+              <span class="checkbox-text">{{ getCategoryLabel(category) }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date Range Filters -->
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>From Date</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filters.fromDate" 
+            class="filter-input"
+          />
+        </div>
+        <div class="filter-item">
+          <label>To Date</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filters.toDate" 
+            class="filter-input"
+          />
+        </div>
+        <div class="filter-item">
+          <label>Date Field</label>
+          <select [(ngModel)]="filters.dateField" class="filter-select">
+            <option value="updatedAt">Updated Date</option>
+            <option value="createdAt">Created Date</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Sort Options -->
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>Sort By</label>
+          <select [(ngModel)]="filters.sortBy" class="filter-select">
+            <option value="updatedAt">Updated Date</option>
+            <option value="createdAt">Created Date</option>
+            <option value="id">ID</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label>Sort Direction</label>
+          <select [(ngModel)]="filters.sortDir" class="filter-select">
+            <option value="DESC">Newest First</option>
+            <option value="ASC">Oldest First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Actions -->
+      <div class="filter-actions">
+        <button class="btn-apply-filters" (click)="applyFilters()">
+          ✓ Apply Filters
+        </button>
+        <button class="btn-clear-filters" (click)="clearFilters()">
+          ✕ Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading concerns...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-banner">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <!-- Concerns Table -->
+  <div *ngIf="!isLoading && concerns.length > 0" class="concerns-table-wrapper">
+    <table class="concerns-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category</th>
+          <th>Subject</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let concern of concerns">
+          <td>{{ concern.id }}</td>
+          <td>
+            <span class="category-badge">{{ getCategoryLabel(concern.category) }}</span>
+          </td>
+          <td class="subject-cell">{{ concern.subject }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(concern.status)">
+              {{ concern.status }}
+            </span>
+          </td>
+          <td>{{ concern.createdAt | date: 'short' }}</td>
+          <td>{{ concern.updatedAt | date: 'short' }}</td>
+          <td>
+            <button class="btn-view-detail" (click)="openConcernDetail(concern)">
+              View Details
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && concerns.length === 0" class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No Concerns Found</h3>
+    <p>Try adjusting your filters or clearing them to see all concerns.</p>
+  </div>
+</div>
+
+<!-- ✅ CONCERN DETAIL MODAL -->
+<div class="modal-overlay" *ngIf="showDetailModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Concern Details</h2>
+      <button class="close-btn" (click)="closeModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedConcern">
+      <!-- Concern Info -->
+      <div class="concern-detail-header">
+        <div class="detail-row">
+          <span class="label">Category:</span>
+          <span class="category-badge">{{ getCategoryLabel(selectedConcern.category) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Status:</span>
+          <span class="status-badge" [ngClass]="getStatusClass(selectedConcern.status)">
+            {{ selectedConcern.status }}
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Employee ID:</span>
+          <span><strong>{{ selectedConcern.employeeId }}</strong></span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Created:</span>
+          <span>{{ selectedConcern.createdAt | date:'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="concern-subject">
+        <h3>{{ selectedConcern.subject }}</h3>
+      </div>
+
+      <div class="concern-description">
+        <p>{{ selectedConcern.description }}</p>
+      </div>
+
+      <!-- Attachments -->
+      <div class="attachments" *ngIf="selectedConcern.attachmentRefs && selectedConcern.attachmentRefs.length > 0">
+        <p class="attachments-label">📎 Attachments:</p>
+        <a *ngFor="let ref of selectedConcern.attachmentRefs" [href]="ref" target="_blank" class="attachment-link">
+          View Document
+        </a>
+      </div>
+
+      <!-- Event Timeline -->
+      <div class="timeline-section" *ngIf="concernEvents.length > 0">
+        <h4>Activity Timeline</h4>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let event of concernEvents">
+            <div class="timeline-icon">
+              <span *ngIf="event.action === 'CREATED'">✨</span>
+              <span *ngIf="event.action === 'COMMENTED'">💬</span>
+              <span *ngIf="event.action === 'STATUS_CHANGED'">🔄</span>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-action">{{ event.action }}</span>
+                <span class="timeline-role" 
+                      [class.role-employee]="event.actorRole === 'EMPLOYEE'"
+                      [class.role-org]="event.actorRole === 'ORGANIZATION_ADMIN'">
+                  {{ event.actorRole === 'ORGANIZATION_ADMIN' ? 'You' : 'Employee' }}
+                </span>
+              </div>
+              <p class="timeline-note" *ngIf="event.note">{{ event.note }}</p>
+              <p class="timeline-status" *ngIf="event.fromStatus && event.toStatus">
+                Status changed: <strong>{{ event.fromStatus }}</strong> → <strong>{{ event.toStatus }}</strong>
+              </p>
+              <span class="timeline-date">{{ event.createdAt | date:'short' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Comment Section (Only if not closed) -->
+      <div class="response-section" *ngIf="!isConcernClosed()">
+        <h4>Add Response</h4>
+        <textarea 
+          [(ngModel)]="newComment" 
+          placeholder="Type your response to the employee..." 
+          rows="3"
+          class="form-control"
+          [disabled]="isSubmittingComment">
+        </textarea>
+        <small class="char-count">{{ newComment.length }} characters (minimum 5)</small>
+        <button 
+          class="btn-primary" 
+          (click)="addComment()" 
+          [disabled]="isSubmittingComment || newComment.trim().length < 5">
+          <span class="btn-spinner" *ngIf="isSubmittingComment"></span>
+          <span *ngIf="isSubmittingComment">Posting...</span>
+          <span *ngIf="!isSubmittingComment">Add Comment</span>
+        </button>
+      </div>
+
+      <!-- Update Status Section (Only if not closed) -->
+      <div class="status-update-section" *ngIf="!isConcernClosed()">
+        <h4>Update Status</h4>
+        
+        <div class="status-form">
+          <div class="form-group">
+            <label>New Status</label>
+            <select [(ngModel)]="newStatus" class="form-control" [disabled]="isUpdatingStatus">
+              <option [value]="selectedConcern.status" disabled>Current: {{ selectedConcern.status }}</option>
+              <option *ngFor="let status of getAvailableStatuses()" [value]="status">
+                {{ status }}
+              </option>
+            </select>
+            
+            <!-- Status workflow hints -->
+            <div class="status-hint" *ngIf="selectedConcern.status === 'OPEN'">
+              <span class="hint-icon">💡</span>
+              <span class="hint-text">Move to IN_PROGRESS or directly mark as RESOLVED</span>
+            </div>
+            <div class="status-hint" *ngIf="selectedConcern.status === 'IN_PROGRESS'">
+              <span class="hint-icon">💡</span>
+              <span class="hint-text">You can reopen or mark as RESOLVED</span>
+            </div>
+            <div class="status-hint status-hint-warning" *ngIf="selectedConcern.status === 'RESOLVED'">
+              <span class="hint-icon">✅</span>
+              <span class="hint-text">Concern resolved! You can now close it or reopen if needed</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Status Change Note *</label>
+            <textarea 
+              [(ngModel)]="statusNote" 
+              class="form-control" 
+              rows="3"
+              placeholder="Explain why you're changing the status (minimum 5 characters)..."
+              [disabled]="newStatus === selectedConcern.status || isUpdatingStatus">
+            </textarea>
+            <small class="char-count">{{ statusNote.length }} characters</small>
+          </div>
+
+          <button 
+            class="btn-secondary" 
+            (click)="updateStatus()" 
+            [disabled]="isUpdatingStatus || newStatus === selectedConcern.status || statusNote.trim().length < 5">
+            <span class="btn-spinner" *ngIf="isUpdatingStatus"></span>
+            <span *ngIf="isUpdatingStatus">Updating...</span>
+            <span *ngIf="!isUpdatingStatus">Update Status</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Show this when concern is CLOSED -->
+      <div class="status-locked-section" *ngIf="isConcernClosed()">
+        <div class="locked-message">
+          <span class="lock-icon">🔒</span>
+          <div class="locked-content">
+            <h4>Concern Closed</h4>
+            <p>This concern has been closed and can no longer be modified. If you need to reopen it, please contact your administrator.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-close" (click)="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" *ngIf="showToast" [ngClass]="'toast-' + toastType">
+  {{ toastMessage }}
+</div>

@@ -1,0 +1,171 @@
+<div class="vendor-container">
+  
+  <!-- Header with Stats -->
+  <div class="vendor-header">
+    <h2>Vendor Management</h2>
+    <button class="btn-primary" (click)="navigateToAddVendor()">
+      <i class="fas fa-plus"></i> Add Vendor
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="fas fa-building"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Vendors</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.active }}</div>
+        <div class="stat-label">Active Vendors</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.kycPending }}</div>
+        <div class="stat-label">KYC Pending</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ stats.kycVerified }}</div>
+        <div class="stat-label">KYC Verified</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter Bar -->
+  <div class="filter-bar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search by vendor name or email..."
+      />
+    </div>
+
+    <div class="filter-group">
+      <label>Status:</label>
+      <select [(ngModel)]="selectedStatus" (ngModelChange)="onStatusFilterChange()">
+        <option value="ALL">All</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>KYC Status:</label>
+      <select [(ngModel)]="selectedKycStatus" (ngModelChange)="onKycFilterChange()">
+        <option value="ALL">All</option>
+        <option value="PENDING">Pending</option>
+        <option value="VERIFIED">Verified</option>
+        <option value="REJECTED">Rejected</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading vendors...</p>
+  </div>
+
+  <!-- Vendor Table -->
+  <div *ngIf="!loading" class="vendor-table-container">
+    <table class="vendor-table">
+      <thead>
+        <tr>
+          <th>Vendor Name</th>
+          <th>Contact Email</th>
+          <th>Contact Phone</th>
+          <th>Bank Account</th>
+          <th>KYC Status</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vendor of filteredVendors">
+          <td>
+            <div class="vendor-name">
+              <i class="fas fa-building"></i>
+              {{ vendor.name }}
+            </div>
+          </td>
+          <td>{{ vendor.contactEmail || '-' }}</td>
+          <td>{{ vendor.contactPhone || '-' }}</td>
+          <td>
+            <div class="bank-info" *ngIf="vendor.accountNumber">
+              <div>{{ vendor.bankName }}</div>
+             <div class="account-number" *ngIf="vendor.accountNumber">****{{ vendor.accountNumber.slice(-4) }}</div>
+            </div>
+            <span *ngIf="!vendor.accountNumber">-</span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="getKycBadgeClass(vendor.kycStatus)">
+              {{ vendor.kycStatus }}
+            </span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="getStatusBadgeClass(vendor.status)">
+              {{ vendor.status }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon btn-edit" (click)="editVendor(vendor)" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button 
+                class="btn-icon btn-toggle" 
+                (click)="toggleVendorStatus(vendor)" 
+                [title]="vendor.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
+              >
+                <i [class]="vendor.status === 'ACTIVE' ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
+              </button>
+              <button class="btn-icon btn-delete" (click)="deleteVendor(vendor)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredVendors.length === 0" class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <p>No vendors found</p>
+      <button class="btn-primary" (click)="navigateToAddVendor()">Add Your First Vendor</button>
+    </div>
+  </div>
+<!-- Add Vendor Modal -->
+<div class="modal-overlay" *ngIf="showAddVendorModal">
+  <app-add-vendor
+    [vendor]="vendorToEdit"
+    [organizationId]="organizationId"
+    (onSaved)="onVendorSaved()"
+    (onCancelled)="onVendorCancelled()"
+  ></app-add-vendor>
+</div>
+
+</div>

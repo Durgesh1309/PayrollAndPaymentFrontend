@@ -1,0 +1,112 @@
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    
+    <!-- ✅ TOAST NOTIFICATION -->
+    <div class="toast-notification" 
+         *ngIf="showToast" 
+         [class.toast-success]="toastType === 'success'"
+         [class.toast-error]="toastType === 'error'"
+         [class.toast-info]="toastType === 'info'">
+      <span class="toast-icon">
+        <span *ngIf="toastType === 'success'">✓</span>
+        <span *ngIf="toastType === 'error'">✗</span>
+        <span *ngIf="toastType === 'info'">ⓘ</span>
+      </span>
+      <span class="toast-message">{{ toastMessage }}</span>
+    </div>
+
+    <!-- MODAL HEADER -->
+    <div class="modal-header">
+      <h2>Raise a Concern</h2>
+      <button class="close-btn" (click)="closeModal()" [disabled]="isSubmitting">×</button>
+    </div>
+
+    <!-- MODAL BODY -->
+    <div class="modal-body">
+      
+      <!-- Category Selection -->
+      <div class="form-group">
+        <label>Category *</label>
+        <select [(ngModel)]="concern.category" class="form-control" [disabled]="isSubmitting">
+          <option *ngFor="let cat of categories" [value]="cat.value">
+            {{ cat.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Subject -->
+      <div class="form-group">
+        <label>Subject *</label>
+        <input 
+          type="text" 
+          [(ngModel)]="concern.subject" 
+          class="form-control"
+          maxlength="120"
+          placeholder="Brief summary of your concern"
+          [disabled]="isSubmitting"
+        />
+        <small>{{ concern.subject.length }}/120</small>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea 
+          [(ngModel)]="concern.description" 
+          class="form-control"
+          rows="6"
+          maxlength="2000"
+          placeholder="Describe your concern in detail..."
+          [disabled]="isSubmitting"
+        ></textarea>
+        <small>{{ concern.description.length }}/2000</small>
+      </div>
+
+      <!-- File Upload -->
+      <div class="form-group">
+        <label>Attachments (Optional)</label>
+        <input 
+          type="file" 
+          (change)="onFileSelected($event)" 
+          multiple
+          accept="image/jpeg,image/png,application/pdf"
+          class="file-input"
+          [disabled]="isSubmitting || isUploading"
+        />
+        <small>Max 5 files, 10MB each (JPG, PNG, PDF)</small>
+
+        <!-- Selected Files List -->
+        <div class="file-list" *ngIf="selectedFiles.length > 0">
+          <div class="file-item" *ngFor="let file of selectedFiles; let i = index">
+            <span class="file-name">📄 {{ file.name }}</span>
+            <button type="button" (click)="removeFile(i)" class="remove-file-btn" [disabled]="isSubmitting">×</button>
+          </div>
+        </div>
+
+        <!-- Uploaded Files Confirmation -->
+        <div class="uploaded-files" *ngIf="uploadedFiles.length > 0">
+          <p class="uploaded-label">✓ {{ uploadedFiles.length }} file(s) uploaded successfully</p>
+        </div>
+      </div>
+
+      <!-- Error Message (fallback) -->
+      <div class="error-message" *ngIf="errorMessage && !showToast">
+        {{ errorMessage }}
+      </div>
+
+    </div>
+
+    <!-- MODAL FOOTER -->
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeModal()" [disabled]="isSubmitting">
+        Cancel
+      </button>
+      <button class="btn-primary" (click)="submitConcern()" [disabled]="isSubmitting || isUploading">
+        <span class="btn-spinner" *ngIf="isSubmitting"></span>
+        <span *ngIf="isSubmitting">Submitting...</span>
+        <span *ngIf="!isSubmitting">Submit Concern</span>
+      </button>
+    </div>
+
+  </div>
+</div>

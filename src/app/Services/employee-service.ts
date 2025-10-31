@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
+import { EmployeeBulkResultDTO } from '../models/EmployeeBulkResultDTO';
 
 @Injectable({
   providedIn: 'root'
@@ -47,4 +48,19 @@ export class EmployeeService {
     }
     return headers;
   }
+  
+   bulkUploadEmployees(orgId: number, file: File): Observable<EmployeeBulkResultDTO[]> {
+  const formData: FormData = new FormData();
+  formData.append('file', file);
+  
+  // ✅ Fix 1: Correct URL to match backend controller
+  const url = `${this.baseUrl}/organization/${orgId}/employee/bulk-upload`;
+  
+  // ✅ Fix 2: Add Authorization header
+  const token = localStorage.getItem('jwtToken') || '';
+  const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+  
+  return this.http.post<EmployeeBulkResultDTO[]>(url, formData, { headers });
+}
+
 }

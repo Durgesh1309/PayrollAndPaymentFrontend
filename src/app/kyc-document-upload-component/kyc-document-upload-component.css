@@ -1,41 +1,161 @@
 .modal-backdrop {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center;
-  z-index: 1000;
-}
-
-.modal-panel {
-  background: white; padding: 2rem; border-radius: 10px; max-width: 400px; width: 100%;
-}
-
-label {
-  display: block; margin-bottom: 1rem;
-}
-
-.error {
-  color: red; margin-bottom: 1rem;
-}
-
-.success {
-  color: green; margin-bottom: 1rem;
-}
-
-button {
-  margin-right: 1rem;
-}
-.spinner-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(255,255,255,0.7);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.75);
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 1000;
+  overflow-y: auto;
+  padding: 2rem 1rem;
+}
+
+.modal-panel {
+  background: #20293d;
+  padding: 2rem;
+  border-radius: 12px;
+  max-width: 550px;
+  width: 100%;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+h3 {
+  margin: 0 0 0.5rem 0;
+  color: #2dd7e3;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0 0 1.5rem 0;
+  color: #8395b0;
+  font-size: 0.9rem;
+}
+
+.section {
+  margin-bottom: 1.5rem;
+}
+
+.section h4 {
+  color: #2dd7e3;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.required {
+  color: #e74c3c;
+}
+
+.form-group input[type="text"],
+.form-group input[type="file"] {
+  width: 100%;
+  padding: 0.75rem;
+  background: #283345;
+  border: 1px solid #3d4d66;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #2dd7e3;
+}
+
+.form-group input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-group input::placeholder {
+  color: #8395b0;
+}
+
+.hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: #8395b0;
+  font-size: 0.85rem;
+}
+
+.file-selected {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: #283345;
+  border-radius: 5px;
+  color: #2dd7e3;
+  font-size: 0.9rem;
+}
+
+.divider {
+  height: 1px;
+  background: #3d4d66;
+  margin: 1.5rem 0;
+}
+
+.error-msg {
+  background: #e74c3c;
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.error-msg .icon {
+  font-size: 1.2rem;
+}
+
+.success-msg {
+  background: #27ae60;
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(32, 41, 61, 0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   z-index: 1100;
+  gap: 1rem;
 }
 
 .spinner {
-  border: 6px solid #ccc;
-  border-top-color: #007bff;
+  border: 6px solid #283345;
+  border-top-color: #2dd7e3;
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -44,4 +164,70 @@ button {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.spinner-overlay p {
+  color: #2dd7e3;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.btn-submit,
+.btn-cancel {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-submit {
+  background: #2dd7e3;
+  color: #181d23;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: #26c2cf;
+  transform: translateY(-2px);
+}
+
+.btn-submit:disabled {
+  background: #8395b0;
+  color: #fff;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-cancel {
+  background: #283345;
+  color: #fff;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background: #2f3d52;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .modal-panel {
+    padding: 1.5rem;
+  }
+
+  .button-group {
+    flex-direction: column;
+  }
+
+  .btn-submit,
+  .btn-cancel {
+    width: 100%;
+  }
 }

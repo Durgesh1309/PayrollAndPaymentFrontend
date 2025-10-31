@@ -7,7 +7,12 @@ import { SalaryTemplateComponent } from '../salary-template-component/salary-tem
 import { EmployeeListComponent } from '../employee-list-component/employee-list-component';
 import { DocumentReviewListComponent } from '../document-review-list-component/document-review-list-component';
 import { BankKycReviewListComponent } from '../bank-kyc-review-list-component/bank-kyc-review-list-component';
-import { DocumentReviewModalComponent } from '../document-review-modal-component/document-review-modal-component';
+import { OrgBankAccountComponent } from '../organization-bank-account-component/organization-bank-account-component';
+import { PayrollDisbursementComponent } from '../payroll-disbursement-component/payroll-disbursement-component';
+import { OrgConcernsListComponent } from '../org-concerns-list-component/org-concerns-list-component'; // ✅ NEW
+import { VendorListComponent } from '../vendor-list-component/vendor-list-component';
+import { VendorPaymentBatchComponent } from '../vendor-payment-batch-component/vendor-payment-batch-component';
+import { EmployeeBulkUploadComponent } from '../employee-bulk-upload-component/employee-bulk-upload-component';
 
 
 interface OrgDocumentStatus {
@@ -21,6 +26,7 @@ interface OrgDocumentStatus {
   reviewer: string | null;
 }
 
+
 interface UserProfile {
   organizationId: number;
   organizationName: string;
@@ -28,41 +34,59 @@ interface UserProfile {
   username: string;
 }
 
+
 @Component({
   selector: 'app-organization-dash-board-component',
   standalone: true,
-  imports: [CommonModule, FormsModule, AddEmployeeComponent, SalaryTemplateComponent,EmployeeListComponent,
-    DocumentReviewListComponent,BankKycReviewListComponent],
+  imports: [
+    CommonModule, 
+    FormsModule, 
+    AddEmployeeComponent, 
+    SalaryTemplateComponent,
+    EmployeeListComponent,
+    DocumentReviewListComponent,
+    BankKycReviewListComponent,
+    OrgBankAccountComponent,
+    PayrollDisbursementComponent,
+    OrgConcernsListComponent,VendorListComponent ,VendorPaymentBatchComponent,EmployeeBulkUploadComponent// ✅ NEW
+  ],
   templateUrl: './organization-dash-board-component.html',
   styleUrls: ['./organization-dash-board-component.css']
 })
 export class OrganizationDashBoardComponent implements OnInit {
+  // User & Organization Info
   orgName: string = '';
   username: string = '';
-  userInitial: string = '';
   organizationId: number = 0;
+  organizationStatus: string | null = null;
 
-  stepsCompleted: number = 0;
-  totalSteps: number = 3;
+
+  // Document Status
   docStatus: OrgDocumentStatus | null = null;
   docStepStatus: string = 'NOT_UPLOADED';
-
-  organizationStatus: string | null = null;
-  payrollSetupUnlocked: boolean = false;
-  salaryStructureUnlocked: boolean = false;
   selectedFile: File | null = null;
+
+
+  // Statistics (Real Data)
+  totalEmployees: number = 0;
+  pendingDocCount: number = 0;
+  pendingBankKycCount: number = 0;
+  totalTemplates: number = 0;
+  pendingConcernsCount: number = 0;  // ✅ NEW
+
+
+  // UI State
+  currentSection: string = 'dashboard';
   backendBaseUrl = 'http://localhost:8080';
 
-  // State for showing Add Employee panel
-  showAddEmployeeForm: boolean = false;
-
-  currentSection: string = 'dashboard'; 
 
   constructor(private http: HttpClient) {}
+
 
   ngOnInit(): void {
     this.fetchProfile();
   }
+
 
   fetchProfile(): void {
     const token = localStorage.getItem('jwtToken');
@@ -70,68 +94,130 @@ export class OrganizationDashBoardComponent implements OnInit {
       alert('User not authenticated. Please login.');
       return;
     }
+
+
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     const url = `${this.backendBaseUrl}/api/auth/user`;
 
-    this.http.get<UserProfile>(url, { headers }).subscribe(
-      user => {
+
+    this.http.get<UserProfile>(url, { headers }).subscribe({
+      next: (user) => {
         if (!user.organizationId || user.organizationId === 0) {
           alert('Invalid organization ID detected. Please contact admin or re-login.');
           return;
         }
+
+
         this.organizationId = user.organizationId;
-        localStorage.setItem('organizationId', String(this.organizationId)); // Store for use in salary-template component
+        localStorage.setItem('organizationId', String(this.organizationId));
         this.orgName = user.organizationName || user.username || 'Organization';
         this.username = user.username || 'User';
         this.organizationStatus = user.organizationStatus;
+
+
         this.fetchDocumentStatus(headers);
+        
+        // Fetch statistics if approved
+        if (this.organizationStatus === 'APPROVED') {
+          this.fetchStatistics(headers);
+        }
       },
-      error => {
+      error: (error) => {
         console.error('Failed to fetch profile', error);
         alert('Failed to load profile. Please try again.');
       }
-    );
+    });
   }
+
 
   fetchDocumentStatus(headers: HttpHeaders): void {
     if (!this.organizationId || this.organizationId === 0) {
       console.warn('No organization ID available for fetching document status.');
       return;
     }
+
+
     const url = `${this.backendBaseUrl}/api/organization/${this.organizationId}/documents/status`;
-    this.http.get<OrgDocumentStatus>(url, { headers, responseType: 'json' }).subscribe(
-      resp => {
+    
+    this.http.get<OrgDocumentStatus>(url, { headers }).subscribe({
+      next: (resp) => {
         this.docStatus = resp;
         this.docStepStatus = resp?.verificationStatus ?? 'NOT_UPLOADED';
-        this.updateProgress();
       },
-      error => {
+      error: (error) => {
         console.error('Failed to fetch document status', error);
         this.docStepStatus = 'NOT_UPLOADED';
-        this.stepsCompleted = 0;
       }
-    );
+    });
   }
 
-  updateProgress(): void {
-    if (this.organizationStatus === 'APPROVED' || this.docStepStatus === 'APPROVED') {
-      this.stepsCompleted = this.totalSteps;
-      this.payrollSetupUnlocked = true;
-      this.salaryStructureUnlocked = true;
-    } else if (this.docStepStatus === 'PENDING' || this.docStepStatus === 'REJECTED') {
-      this.stepsCompleted = 1;
-      this.payrollSetupUnlocked = false;
-      this.salaryStructureUnlocked = false;
-    } else {
-      this.stepsCompleted = 0;
-      this.payrollSetupUnlocked = false;
-      this.salaryStructureUnlocked = false;
+
+  refreshData(): void {
+    console.log('🔄 refreshData() called');
+    const token = localStorage.getItem('jwtToken');
+    if (token) {
+      const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+      this.fetchStatistics(headers);
     }
   }
 
-  refreshData() {
-  
-}
+
+  fetchStatistics(headers: HttpHeaders): void {
+    console.log('📊 Fetching statistics...');
+    
+    // Fetch total employees
+    this.http.get<any>(`${this.backendBaseUrl}/api/organization/${this.organizationId}/employees`, { headers })
+      .subscribe({
+        next: (response) => {
+          if (response.content && Array.isArray(response.content)) {
+            this.totalEmployees = response.totalElements || response.content.length;
+          } else if (Array.isArray(response)) {
+            this.totalEmployees = response.length;
+          }
+        },
+        error: (err) => console.error('❌ Failed to fetch employees', err)
+      });
+
+
+    // Fetch pending documents count
+    this.http.get<any[]>(`${this.backendBaseUrl}/api/documents/organization/${this.organizationId}/pending`, { headers })
+      .subscribe({
+        next: (docs) => {
+          this.pendingDocCount = docs.length;
+        },
+        error: (err) => console.error('Failed to fetch pending documents', err)
+      });
+
+
+    // Fetch pending bank KYC count
+    this.http.get<any[]>(`${this.backendBaseUrl}/api/bank-accounts/organization/${this.organizationId}/employees`, { headers })
+      .subscribe({
+        next: (accounts) => {
+          this.pendingBankKycCount = accounts.filter(acc => acc.kycStatus === 'PENDING').length;
+        },
+        error: (err) => console.error('Failed to fetch bank accounts', err)
+      });
+
+
+    // Fetch salary templates count
+    this.http.get<any[]>(`${this.backendBaseUrl}/api/organization/${this.organizationId}/salary-templates`, { headers })
+      .subscribe({
+        next: (templates) => {
+          this.totalTemplates = templates.length;
+        },
+        error: (err) => console.error('Failed to fetch templates', err)
+      });
+
+    // ✅ NEW - Fetch pending concerns count
+    this.http.get<any>(`${this.backendBaseUrl}/api/organization/${this.organizationId}/concerns?status=OPEN&status=IN_PROGRESS`, { headers })
+      .subscribe({
+        next: (response) => {
+          this.pendingConcernsCount = response.totalElements || 0;
+        },
+        error: (err) => console.error('Failed to fetch concerns count', err)
+      });
+  }
+
 
   onFileSelected(event: Event): void {
     const inputEl = event.target as HTMLInputElement;
@@ -139,71 +225,69 @@ export class OrganizationDashBoardComponent implements OnInit {
       this.selectedFile = null;
       return;
     }
+
+
     const file = inputEl.files[0];
     if (file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) {
       alert('Please upload a PDF file smaller than 5MB.');
       this.selectedFile = null;
       return;
     }
+
+
     this.selectedFile = file;
   }
+
 
   uploadDoc(): void {
     if (!this.organizationId || this.organizationId === 0) {
       alert('Cannot upload document: organization ID is missing. Please login again.');
       return;
     }
+
+
     if (!this.selectedFile) {
       alert('Please select a valid PDF file to upload.');
       return;
     }
+
+
     const token = localStorage.getItem('jwtToken');
     if (!token) {
       alert('User not authenticated. Please login.');
       return;
     }
+
+
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     const formData = new FormData();
-    formData.append('documentName', 'proof of Registration');
+    formData.append('documentName', 'Proof of Registration');
     formData.append('file', this.selectedFile);
 
+
     const url = `${this.backendBaseUrl}/api/organization/${this.organizationId}/documents/upload`;
-    this.http.post<OrgDocumentStatus>(url, formData, { headers }).subscribe(
-      resp => {
+    
+    this.http.post<OrgDocumentStatus>(url, formData, { headers }).subscribe({
+      next: (resp) => {
         this.docStatus = resp;
         this.docStepStatus = resp.verificationStatus || 'NOT_UPLOADED';
-        this.updateProgress();
         this.selectedFile = null;
-        alert('Upload successful!');
+        alert('Upload successful! Document is pending review.');
       },
-      error => {
+      error: (error) => {
         console.error('Upload failed:', error);
         alert('Upload failed: ' + (error.error?.message || 'Unknown error'));
       }
-    );
+    });
   }
 
-  startPayrollSetup(): void {
-    alert('Payroll setup started!');
-  }
 
-  setupSalaryStructure(): void {
-    alert('Salary structure setup!');
-  }
-
-  // Sidebar handlers
-  openAddEmployee() {
-    if (this.organizationStatus === 'APPROVED') {
-      this.showAddEmployeeForm = true;
-      this.currentSection = 'add-employee';
-    }
-  }
-  closeAddEmployee() {
-    this.showAddEmployeeForm = false;
-    this.currentSection = 'dashboard';
-  }
-  
-  showSection(section: string) {
+  showSection(section: string): void {
     this.currentSection = section;
+    
+    // Refresh stats when returning to dashboard
+    if (section === 'dashboard' && this.organizationStatus === 'APPROVED') {
+      this.refreshData();
+    }
   }
 }

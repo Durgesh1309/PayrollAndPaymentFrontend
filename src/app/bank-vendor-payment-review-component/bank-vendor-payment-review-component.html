@@ -1,0 +1,192 @@
+<div class="payment-review-container">
+  
+  <div class="page-header">
+    <h2>Vendor Payment Batch Review</h2>
+    <p class="subtitle">Review and approve vendor payment batches from organizations</p>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading payment batches...</p>
+  </div>
+
+  <div *ngIf="!loading" class="batches-container">
+    
+    <div *ngFor="let batch of batches" class="batch-card">
+      <div class="batch-header">
+        <div class="batch-info">
+          <h3>Batch #{{ batch.batchId }}</h3>
+          <p class="org-name">{{ batch.organizationName }}</p>
+        </div>
+        <span class="badge" [ngClass]="getStatusBadgeClass(batch.status)">
+          {{ batch.status }}
+        </span>
+      </div>
+
+      <div class="batch-details">
+        <div class="detail-row">
+          <span class="label">Total Amount:</span>
+          <span class="value amount">₹{{ batch.totalAmount | number:'1.2-2' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Total Vendors:</span>
+          <span class="value">{{ batch.totalLines }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Scheduled Date:</span>
+          <span class="value">{{ batch.scheduledDate || 'Not scheduled' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Created By:</span>
+          <span class="value">{{ batch.createdBy }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Created At:</span>
+          <span class="value">{{ batch.createdAt | date:'medium' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="batch.description">
+          <span class="label">Description:</span>
+          <span class="value">{{ batch.description }}</span>
+        </div>
+      </div>
+
+      <div class="batch-actions">
+        <button 
+          *ngIf="batch.status === 'PENDING'"
+          class="btn-review" 
+          (click)="openReviewModal(batch)"
+        >
+          <i class="fas fa-gavel"></i> Review Batch
+        </button>
+        
+        <button 
+          *ngIf="batch.status === 'APPROVED'"
+          class="btn-execute" 
+          (click)="executePayment(batch)"
+        >
+          <i class="fas fa-paper-plane"></i> Execute Payment
+        </button>
+
+        <span *ngIf="batch.status === 'REJECTED'" class="rejection-info">
+          Rejected: {{ batch.rejectionReason }}
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="batches.length === 0" class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <p>No pending vendor payment batches</p>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" *ngIf="showReviewModal && selectedBatch">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Review Payment Batch #{{ selectedBatch.batchId }}</h3>
+      <button class="btn-close" (click)="closeReviewModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="batch-summary">
+        <h4>{{ selectedBatch.organizationName }}</h4>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Total Amount</span>
+            <span class="summary-value">₹{{ selectedBatch.totalAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Vendors</span>
+            <span class="summary-value">{{ selectedBatch.totalLines }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Scheduled Date</span>
+            <span class="summary-value">{{ selectedBatch.scheduledDate || 'Not scheduled' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-action">
+        <label class="action-label">Review Decision:</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" [(ngModel)]="reviewAction" value="approve" name="reviewAction" />
+            <span class="radio-label approve">✓ Approve Batch</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" [(ngModel)]="reviewAction" value="reject" name="reviewAction" />
+            <span class="radio-label reject">✗ Reject Batch</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="rejection-reason" *ngIf="reviewAction === 'reject'">
+        <label>Rejection Reason: <span class="required">*</span></label>
+        <textarea 
+          [(ngModel)]="rejectionReason"
+          rows="4"
+          placeholder="Enter reason for rejection..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeReviewModal()">Cancel</button>
+      <button class="btn-primary" (click)="submitReview()">
+        Submit Review
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Execution Summary Modal -->
+<div class="modal-overlay" *ngIf="showExecutionModal && executionSummary">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Payment Execution Summary</h3>
+      <button class="btn-close" (click)="closeExecutionModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="execution-summary">
+        <div class="summary-card success">
+          <div class="icon">✓</div>
+          <div class="content">
+            <div class="value">{{ executionSummary.successCount }}</div>
+            <div class="label">Successful Payments</div>
+          </div>
+        </div>
+
+        <div class="summary-card failure">
+          <div class="icon">✗</div>
+          <div class="content">
+            <div class="value">{{ executionSummary.failureCount }}</div>
+            <div class="label">Failed Payments</div>
+          </div>
+        </div>
+
+        <div class="summary-card total">
+          <div class="icon">₹</div>
+          <div class="content">
+            <div class="value">{{ executionSummary.totalAmount | number:'1.2-2' }}</div>
+            <div class="label">Total Amount Processed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="execution-details" *ngIf="executionSummary.details">
+        <h4>Details:</h4>
+        <p>{{ executionSummary.details }}</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-primary" (click)="closeExecutionModal()">Close</button>
+    </div>
+  </div>
+</div>

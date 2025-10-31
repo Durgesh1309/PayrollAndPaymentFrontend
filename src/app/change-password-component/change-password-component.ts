@@ -38,57 +38,252 @@ function strongPasswordValidator(ctrl: AbstractControl): ValidationErrors | null
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-  <div class="card">
-    <h3>Change Password</h3>
-
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="form-field">
-        <label>Current password</label>
-        <input type="password" formControlName="currentPassword" autocomplete="current-password" />
-        <div class="err" *ngIf="form.get('currentPassword')?.touched && form.get('currentPassword')?.invalid">
-          {{ controlError('currentPassword') }}
-        </div>
+    <div class="change-password-card">
+      <div class="card-header">
+        <span class="icon">🔒</span>
+        <h2>Change Password</h2>
+        <p class="subtitle">Update your account password securely</p>
       </div>
 
-      <div class="form-field">
-        <label>New password</label>
-        <input type="password" formControlName="newPassword" autocomplete="new-password" />
-        <div class="hint">
-          Must be 8+ characters and include uppercase, lowercase, digit, and special character.
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-field">
+          <label>Current Password</label>
+          <input type="password" formControlName="currentPassword" autocomplete="current-password" 
+                 placeholder="Enter your current password" />
+          <div class="err" *ngIf="form.get('currentPassword')?.touched && form.get('currentPassword')?.invalid">
+            <span class="err-icon">⚠</span>
+            {{ controlError('currentPassword') }}
+          </div>
         </div>
-        <div class="err" *ngIf="form.get('newPassword')?.touched && form.get('newPassword')?.invalid">
-          {{ controlError('newPassword') }}
+
+        <div class="form-field">
+          <label>New Password</label>
+          <input type="password" formControlName="newPassword" autocomplete="new-password" 
+                 placeholder="Enter your new password" />
+          <div class="hint">
+            <span class="hint-icon">ℹ️</span>
+            Must be 8+ characters with uppercase, lowercase, digit, and special character
+          </div>
+          <div class="err" *ngIf="form.get('newPassword')?.touched && form.get('newPassword')?.invalid">
+            <span class="err-icon">⚠</span>
+            {{ controlError('newPassword') }}
+          </div>
         </div>
-      </div>
 
-      <div class="form-field">
-        <label>Confirm new password</label>
-        <input type="password" formControlName="confirmNewPassword" autocomplete="new-password" />
-        <div class="err" *ngIf="form.errors?.['passwordsMismatch'] && form.get('confirmNewPassword')?.touched">
-          New password and confirmation do not match.
+        <div class="form-field">
+          <label>Confirm New Password</label>
+          <input type="password" formControlName="confirmNewPassword" autocomplete="new-password" 
+                 placeholder="Re-enter your new password" />
+          <div class="err" *ngIf="form.errors?.['passwordsMismatch'] && form.get('confirmNewPassword')?.touched">
+            <span class="err-icon">⚠</span>
+            New password and confirmation do not match
+          </div>
         </div>
-      </div>
 
-      <div class="err" *ngIf="form.errors?.['sameAsCurrent']">
-        New password must be different from current password.
-      </div>
+        <div class="err form-level-err" *ngIf="form.errors?.['sameAsCurrent']">
+          <span class="err-icon">⚠</span>
+          New password must be different from current password
+        </div>
 
-      <div class="err" *ngIf="formError">{{ formError }}</div>
-      <div class="ok" *ngIf="successMsg">{{ successMsg }}</div>
+        <div class="err form-level-err" *ngIf="formError">
+          <span class="err-icon">⚠</span>
+          {{ formError }}
+        </div>
+        
+        <div class="ok" *ngIf="successMsg">
+          <span class="ok-icon">✓</span>
+          {{ successMsg }}
+        </div>
 
-      <button type="submit" [disabled]="busy || form.invalid">
-        {{ busy ? 'Updating...' : 'Update Password' }}
-      </button>
-    </form>
-  </div>
+        <button type="submit" [disabled]="busy || form.invalid" class="submit-btn">
+          <span *ngIf="!busy">🔑 Update Password</span>
+          <span *ngIf="busy" class="loading">
+            <span class="spinner"></span> Updating...
+          </span>
+        </button>
+      </form>
+    </div>
   `,
   styles: [`
-    .card { padding: 16px; border: 1px solid #ddd; border-radius: 8px; max-width: 420px; }
-    .form-field { margin-bottom: 12px; display: flex; flex-direction: column; }
-    .err { color: #b00020; font-size: 12px; margin-top: 4px; }
-    .ok { color: #0a8f08; font-size: 12px; margin-top: 8px; }
-    .hint { font-size: 12px; color: #666; }
-    button { min-width: 140px; }
+    .change-password-card {
+      background: white;
+      padding: 0;
+      border-radius: 12px;
+      max-width: 550px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    
+    .card-header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 2rem;
+      text-align: center;
+    }
+    
+    .card-header .icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 1rem;
+    }
+    
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      margin: 0.5rem 0 0;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+    
+    form {
+      padding: 2rem;
+    }
+    
+    .form-field {
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-field label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #1a1a1a;
+      font-size: 0.95rem;
+    }
+    
+    .form-field input {
+      padding: 0.875rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s;
+      background: #f9fafb;
+    }
+    
+    .form-field input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    
+    .err {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: #fef2f2;
+      border-left: 3px solid #dc2626;
+      border-radius: 4px;
+    }
+    
+    .err-icon {
+      font-size: 1rem;
+    }
+    
+    .form-level-err {
+      margin-bottom: 1rem;
+    }
+    
+    .ok {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #059669;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: #f0fdf4;
+      border-left: 3px solid #059669;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    
+    .ok-icon {
+      font-size: 1.2rem;
+      background: #059669;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: #f9fafb;
+      border-left: 3px solid #9ca3af;
+      border-radius: 4px;
+      line-height: 1.5;
+    }
+    
+    .hint-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      margin-top: 0.5rem;
+    }
+    
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+    }
+    
+    .submit-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   `]
 })
 export class ChangePasswordComponent {
@@ -113,10 +308,10 @@ export class ChangePasswordComponent {
   controlError(ctrl: string): string {
     const c = this.form.get(ctrl)!;
     if (c.errors?.['server']) return c.errors['server'];
-    if (c.errors?.['required']) return 'This field is required.';
-    if (c.errors?.['minlength']) return `Minimum length is ${c.errors['minlength'].requiredLength}.`;
-    if (c.errors?.['weakPassword']) return 'Password must be 8+ chars with uppercase, lowercase, digit, and special character.';
-    return 'Invalid value.';
+    if (c.errors?.['required']) return 'This field is required';
+    if (c.errors?.['minlength']) return `Minimum ${c.errors['minlength'].requiredLength} characters required`;
+    if (c.errors?.['weakPassword']) return 'Password must include uppercase, lowercase, digit, and special character';
+    return 'Invalid value';
   }
 
   onSubmit(): void {
@@ -136,11 +331,11 @@ export class ChangePasswordComponent {
         next: (res: ApiResponseDTO | string) => {
           const message = typeof res === 'string'
             ? res
-            : (res?.message ?? 'Password updated successfully.');
+            : (res?.message ?? 'Password updated successfully!');
           this.successMsg = message;
           this.changed.emit();
           if (this.logoutAfterSuccess) {
-            localStorage.removeItem('jwtToken'); // use the same key you set on login
+            localStorage.removeItem('jwtToken');
             window.location.href = '/login';
           } else {
             this.form.reset();
@@ -151,7 +346,7 @@ export class ChangePasswordComponent {
             err?.error?.message ||
             err?.error?.error ||
             err?.message ||
-            'Failed to update password.';
+            'Failed to update password';
 
           const lower = msg.toLowerCase();
           if (lower.includes('current password')) {

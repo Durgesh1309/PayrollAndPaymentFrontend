@@ -1,0 +1,117 @@
+<!-- employee-bulk-upload-component.html -->
+<div class="bulk-upload-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <h2 class="page-title">📁 Bulk Upload Employees</h2>
+    <p class="page-subtitle">Upload multiple employees at once using a CSV file</p>
+  </div>
+
+  <!-- Instructions Card -->
+  <div class="info-card">
+    <div class="info-icon">ℹ️</div>
+    <div class="info-content">
+      <h4>CSV File Requirements</h4>
+      <p><strong>Required columns:</strong> fullName, email, employeeCode</p>
+      <p><strong>Optional columns:</strong> dateOfJoining (YYYY-MM-DD), department, designation</p>
+      <code>fullName,email,employeeCode,dateOfJoining,department,designation</code>
+      <div class="template-download">
+        <button class="btn-download-template" (click)="downloadTemplate()">
+          ⬇️ Download CSV Template
+        </button>
+      </div>
+      <p class="note">
+        <strong>File Limits:</strong> Maximum 5MB, CSV format only
+      </p>
+    </div>
+  </div>
+
+  <!-- Upload Section -->
+  <div class="upload-card">
+    <div class="upload-area">
+      <div class="file-input-wrapper">
+        <input 
+          type="file" 
+          id="csvFile"
+          (change)="onFileSelected($event)" 
+          accept=".csv"
+          #fileInput
+          hidden
+        />
+        <label for="csvFile" class="file-label">
+          <span class="upload-icon">📄</span>
+          <span class="upload-text">
+            {{ selectedFile ? selectedFile.name : 'Choose CSV File' }}
+          </span>
+        </label>
+      </div>
+
+      <button 
+        class="btn-upload" 
+        (click)="onUpload()" 
+        [disabled]="!selectedFile || isLoading"
+        [class.uploading]="isLoading"
+      >
+        <span *ngIf="!isLoading">📤 Upload Employees</span>
+        <span *ngIf="isLoading">
+          <span class="spinner"></span> Processing...
+        </span>
+      </button>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span class="alert-icon">⚠️</span>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Warning Message -->
+    <div *ngIf="warningMessage && !errorMessage" class="alert alert-warning">
+      <span class="alert-icon">⚡</span>
+      <span>{{ warningMessage }}</span>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  <div *ngIf="uploadResults.length > 0" class="results-section">
+    <div class="results-header">
+      <h3>Upload Results</h3>
+      <div class="results-stats">
+        <span class="stat-success">
+          ✓ {{ getSuccessCount() }} Success
+        </span>
+        <span class="stat-failed">
+          ✗ {{ getFailedCount() }} Failed
+        </span>
+      </div>
+    </div>
+
+    <div class="results-table-wrapper">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Row #</th>
+            <th>Employee Code</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let result of uploadResults" 
+              [class.row-success]="result.success" 
+              [class.row-failed]="!result.success">
+            <td>{{ result.rowNumber }}</td>
+            <td class="emp-code">{{ result.employeeCode }}</td>
+            <td>
+              <span class="status-badge" 
+                    [class.badge-success]="result.success" 
+                    [class.badge-failed]="!result.success">
+                {{ result.success ? '✓ Success' : '✗ Failed' }}
+              </span>
+            </td>
+            <td class="message-cell">{{ result.message }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

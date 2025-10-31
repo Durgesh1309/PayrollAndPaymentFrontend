@@ -1,90 +1,420 @@
+/* ===========================
+   Global Container
+   =========================== */
 .dashboard-wrapper {
   display: flex;
   min-height: 100vh;
-  background: #161c26;
-  color: #fff;
+  background: #0d1117;
+  color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
 }
+
+/* ===========================
+   Sidebar
+   =========================== */
 .sidebar {
-  width: 248px;
-  background: #222d3b;
-  padding: 1rem;
+  width: 260px;
+  background: #161b22;
+  border-right: 1px solid #30363d;
   display: flex;
   flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
 }
+
 .sidebar-header {
-  font-weight: bold;
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
-}
-.logo-img { height: 2rem; margin-right: 10px; }
-.nav-link {
-  display: block; color: #fff; margin: 0.5rem 0; padding: 0.5rem;
-  border-radius: 5px; text-decoration: none;
-}
-.nav-link.active, .nav-link:hover { background: #283345; }
-.sidebar-footer { margin-top: auto; font-size: 1rem; opacity: 0.8; }
-
-.main-content { flex: 1; padding: 2rem; }
-.main-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 2rem; font-size: 1.1rem;
-}
-.welcome-header { font-size: 1.25rem; }
-.emp-header { font-size: 1.1rem; color: #3dd6df; }
-
-.emp-panel {
-  background: #20293d;
-  padding: 2rem;
-  border-radius: 14px;
-  max-width: 900px;
-  margin: auto;
-  color: #fff;
-}
-.emp-card-grid {
+  padding: 1.5rem 1rem;
+  border-bottom: 1px solid #30363d;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  color: #2dd7e3;
+  font-weight: 600;
+  font-size: 1.1rem;
 }
-.emp-summary-card {
-  background: #222d3b;
-  border-radius: 8px;
-  padding: 1.5rem 2rem;
-  min-width: 250px;
-  flex: 1 1 250px;
-  box-shadow: 0 2px 16px 2px #1328451a;
-  max-width: 330px;
+
+.logo-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
 }
-.emp-summary-card h4 {
-  margin-bottom: 1rem;
+
+.sidebar nav {
+  flex: 1;
+  padding: 1rem 0;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  color: #8b949e;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+  border-left: 3px solid transparent;
+}
+
+.nav-link:hover {
+  background: #1c2128;
   color: #2dd7e3;
 }
-.kyc-status {
-  padding: 0.18em 0.8em;
-  border-radius: 6px;
-  margin-left: 0.2em;
-  font-weight: 600;
-  font-size: 1em;
-  display: inline-block;
-}
-.kyc-status.approved { background: #1b9139; color: #d5ffe5;}
-.kyc-status.pending { background: #bd870c; color: #fff8cd;}
-.kyc-status.rejected { background: #bf3339; color: #fff0f2;}
-.kyc-update-btn {
-  margin-top: 1em;
-  padding: 0.6em 1.2em;
-  border-radius: 6px;
-  border: none;
-  background: #468ff7;
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.19s;
-  font-size: 1em;
-}
-.kyc-update-btn:hover { background: #2660a7; }
 
-@media (max-width: 1240px) {
-  .emp-card-grid { flex-direction: column; align-items: stretch; }
-  .emp-summary-card { max-width: 100%; }
+.nav-link.active {
+  background: #1c2128;
+  color: #2dd7e3;
+  border-left-color: #2dd7e3;
+  font-weight: 500;
+}
+
+.nav-link .icon {
+  font-size: 1.2rem;
+}
+
+.sidebar-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #30363d;
+  font-size: 0.85rem;
+  color: #8b949e;
+}
+
+.company-name {
+  font-weight: 600;
+  color: #2dd7e3;
+}
+
+/* ===========================
+   Main Content
+   =========================== */
+.main-content {
+  margin-left: 260px;
+  flex: 1;
+  padding: 2rem;
+  max-width: 1400px;
+}
+
+/* ===========================
+   Header
+   =========================== */
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #30363d;
+}
+
+.header-info {
+  flex: 1;
+}
+
+.welcome {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: #e6edf3;
+}
+
+.welcome .highlight {
+  color: #2dd7e3;
+}
+
+.emp-meta {
+  font-size: 0.95rem;
+  color: #8b949e;
+}
+
+.emp-meta .divider {
+  margin: 0 0.5rem;
+}
+
+.header-avatar {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2dd7e3, #1a8a97);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #0d1117;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(45, 215, 227, 0.3);
+}
+
+/* ===========================
+   Dashboard Section
+   =========================== */
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ===========================
+   Status Grid (2 Cards)
+   =========================== */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+}
+
+.status-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 1.75rem;
+  transition: all 0.3s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.status-card:hover {
+  border-color: #2dd7e3;
+  box-shadow: 0 4px 16px rgba(45, 215, 227, 0.2);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #30363d;
+}
+
+.card-icon {
+  font-size: 1.75rem;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+.card-body {
+  margin-bottom: 1.5rem;
+}
+
+.status-badge {
+  margin-bottom: 1rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge.pending {
+  background: #f39c12;
+  color: #0d1117;
+}
+
+.badge.approved,
+.badge.verified {
+  background: #27ae60;
+  color: white;
+}
+
+.badge.rejected {
+  background: #e74c3c;
+  color: white;
+}
+
+.badge.not-uploaded,
+.badge.not-provided {
+  background: #6c757d;
+  color: white;
+}
+
+.status-message {
+  color: #8b949e;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bank-info {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #0d1117;
+  border-radius: 8px;
+}
+
+.bank-info p {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  color: #8b949e;
+}
+
+.bank-info strong {
+  color: #2dd7e3;
+  margin-right: 0.5rem;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-primary {
+  background: #2dd7e3;
+  color: #0d1117;
+  border: none;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-primary:hover {
+  background: #26c2cf;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(45, 215, 227, 0.4);
+}
+
+.btn-primary .icon {
+  font-size: 1rem;
+}
+
+.info-text {
+  color: #f39c12;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.success-text {
+  color: #27ae60;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ===========================
+   Info Card (Personal Details)
+   =========================== */
+.info-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 1.75rem;
+}
+
+.info-card h3 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #2dd7e3;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #30363d;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.info-item .label {
+  font-size: 0.85rem;
+  color: #8b949e;
+  font-weight: 500;
+}
+
+.info-item .value {
+  font-size: 1rem;
+  color: #e6edf3;
+  font-weight: 600;
+}
+
+/* ===========================
+   Profile & Password Sections
+   =========================== */
+.profile-section,
+.password-section {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 2rem;
+}
+
+.profile-section h2,
+.password-section h2 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #2dd7e3;
+}
+
+.profile-content {
+  color: #8b949e;
+}
+
+/* ===========================
+   Responsive Design
+   =========================== */
+@media (max-width: 1024px) {
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+  
+  .sidebar-header span,
+  .nav-link span:not(.icon),
+  .sidebar-footer .company-name {
+    display: none;
+  }
+  
+  .main-content {
+    margin-left: 70px;
+    padding: 1rem;
+  }
+  
+  .main-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .welcome {
+    font-size: 1.3rem;
+  }
 }
